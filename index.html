@@ -3,13 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ausha</title>
-<meta name="description" content="Play your computer's sound on your phone over your own WiFi, and use the phone as the computer's microphone for calls.">
+
+<title>Play Computer Audio on Your Phone – Ausha</title>
+
+<meta
+  name="description"
+  content="Play computer audio on your Android phone over Wi-Fi. Ausha is a free, open-source Linux audio streaming tool with two-way audio support."
+>
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://aaxis-em.github.io/ausha/">
+
+<meta name="theme-color" content="#08080b">
+
 <link rel="icon" href="assets/ausha.svg" type="image/svg+xml">
-<meta property="og:title" content="Ausha">
-<meta property="og:description" content="Your computer's sound on your phone — and your phone as the computer's microphone.">
-<meta property="og:image" content="assets/ausha-icon.png">
+
+<!-- Open Graph -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Ausha">
+<meta property="og:title" content="Play Computer Audio on Your Phone – Ausha">
+<meta property="og:description" content="Stream Linux computer audio to your Android phone over your local Wi-Fi network. Free and open source.">
+<meta property="og:url" content="https://aaxis-em.github.io/ausha/">
+<meta property="og:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Play Computer Audio on Your Phone – Ausha">
+<meta name="twitter:description" content="Turn your Android phone into a wireless speaker for your Linux computer.">
+<meta name="twitter:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ausha",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Linux, Android",
+  "description": "Open-source local network audio streaming software that lets users play Linux computer audio on Android phones and use their phone as a computer microphone.",
+  "url": "https://aaxis-em.github.io/ausha/",
+  "downloadUrl": "https://f-droid.org/en/packages/com.ausha.receiver/",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/aaxis-em/ausha"
+}
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Darker+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -68,6 +107,48 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   text-transform: uppercase;
   color: var(--paper-3);
 }
+
+/* ---------- hero tagline sub ---------- */
+
+.hero .tagline-sub {
+  font-family: var(--body);
+  font-size: 1rem;
+  color: var(--paper-3);
+  margin: 6px 0 0;
+  font-style: italic;
+}
+
+/* ---------- hero actions ---------- */
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.primary-button, .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.primary-button {
+  background: var(--paper);
+  color: var(--ink-deep);
+}
+.primary-button:hover { opacity: 0.88; color: var(--ink-deep); }
+.secondary-button {
+  background: transparent;
+  color: var(--paper-2);
+  border: 1px solid var(--line);
+}
+.secondary-button:hover { border-color: var(--paper-3); color: var(--paper); }
 
 /* ---------- header ---------- */
 
@@ -338,6 +419,49 @@ td code, p code, li code, dd code { font-family: var(--mono); font-size: 0.88em;
 .fault { background: var(--ink); padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .fault h3 { font-family: var(--body); font-size: 0.95rem; font-weight: 600; }
 .fault p { margin: 0; font-size: 0.92rem; color: var(--paper-3); max-width: 66ch; }
+
+/* accordion faults (FAQ) */
+.fault-accordion { background: var(--ink); }
+.fault-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  cursor: pointer;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--paper);
+  user-select: none;
+  transition: background 0.15s;
+}
+.fault-accordion summary::-webkit-details-marker { display: none; }
+.fault-accordion summary:hover { background: var(--surface); }
+.fault-accordion summary::after {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23948a8d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: transform 0.2s ease;
+}
+.fault-accordion[open] summary::after { transform: rotate(180deg); }
+.fault-accordion[open] summary { background: var(--surface); }
+.fault-accordion .fault-body {
+  padding: 0 22px 18px;
+  font-size: 0.92rem;
+  color: var(--paper-3);
+  border-top: 1px solid var(--line-soft);
+  padding-top: 16px;
+}
+.fault-accordion .fault-body p { margin: 0; max-width: 66ch; }
+.fault-accordion .fault-body p + p { margin-top: 10px; }
+.fault-accordion .fault-body a { color: var(--paper-2); }
+
 .fault pre {
   margin: 8px 0 0;
   padding: 10px 13px;
@@ -388,8 +512,10 @@ footer nav a:hover { color: var(--paper); }
     </span>
     <span class="wordmark">ausha</span>
     <nav>
+      <a href="#play-computer-audio">How it works</a>
       <a href="#what">What it is</a>
-      <a href="#use">How to use it</a>
+      <a href="#use">Install</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/aaxis-em/ausha">GitHub</a>
     </nav>
   </div>
@@ -406,7 +532,8 @@ footer nav a:hover { color: var(--paper); }
 
   <div class="wrap">
     <p class="eyebrow">Local network audio</p>
-    <h1>Your computer's sound, on your phone.</h1>
+    <h1>Play Your Computer's Audio on Your Phone</h1>
+    <p class="tagline-sub">Your computer's sound, on your phone.</p>
     <p class="lede">
       Play whatever your computer is playing through your phone on the same
       WiFi. Turn on call mode and it goes both ways — the phone becomes the
@@ -421,6 +548,11 @@ footer nav a:hover { color: var(--paper); }
       <span>Android &amp; desktop listeners</span>
     </div>
 
+    <div class="hero-actions">
+      <a href="https://f-droid.org/en/packages/com.ausha.receiver/" class="primary-button">Download on F-Droid</a>
+      <a href="https://github.com/aaxis-em/ausha" class="secondary-button">View Source</a>
+    </div>
+
     <div class="pair">
       <div class="term">
         <header><span>on the computer</span><span>listen</span></header>
@@ -433,6 +565,68 @@ footer nav a:hover { color: var(--paper); }
     </div>
   </div>
 </div>
+
+<section id="play-computer-audio">
+  <div class="wrap">
+
+    <p class="eyebrow">The problem</p>
+
+    <h2>How to play computer audio on your phone</h2>
+
+    <p class="section-intro">
+      Want to hear your computer's audio through your phone?
+      Ausha streams PC audio to Android over your local Wi-Fi
+      network — no internet, no cloud relay, no Bluetooth pairing.
+    </p>
+
+    <div class="prose-cols">
+
+      <div>
+        <h3>1. Start audio streaming on your PC</h3>
+        <p>
+          Run the Ausha sender on your Linux computer.
+          It captures whatever the computer is already playing and
+          makes it available to connected devices on the same network.
+        </p>
+      </div>
+
+      <div>
+        <h3>2. Connect your Android phone</h3>
+        <p>
+          Install the Ausha app from
+          <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>,
+          open it and tap <strong>Scan QR</strong>. Point your camera at the
+          QR code displayed in the terminal on your computer.
+        </p>
+      </div>
+
+      <div>
+        <h3>3. Listen through your phone</h3>
+        <p>
+          Once connected, your computer's audio — music, video, calls —
+          plays through your Android phone's speaker or headphones.
+        </p>
+      </div>
+
+      <div>
+        <h3>4. Use two-way audio for calls</h3>
+        <p>
+          Enable call mode to send your phone's microphone audio back to
+          your computer. Your call app sees it as an input device named
+          <code>ausha</code>.
+        </p>
+      </div>
+
+    </div>
+
+    <p class="section-intro">
+      Ausha uses your local network only. Both devices must be on the same
+      Wi-Fi (or a network that allows device-to-device communication).
+      No audio leaves your home network.
+    </p>
+
+  </div>
+</section>
 
 <section id="what">
   <div class="wrap">
@@ -534,9 +728,9 @@ footer nav a:hover { color: var(--paper); }
         <h3>Put the app on your phone</h3>
         <div class="detail">
           <p>
-            Open the <code>android/</code> folder in Android Studio. On the
-            phone, turn on <strong>USB debugging</strong> and plug it into the
-            computer. Press <strong>Run</strong>.
+            Install the Ausha receiver app from
+            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
+            No Android Studio or USB debugging required.
           </p>
         </div>
       </div>
@@ -621,6 +815,96 @@ footer nav a:hover { color: var(--paper); }
         </p>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+
+    <p class="eyebrow">Common questions</p>
+
+    <h2>Frequently asked questions</h2>
+
+    <div class="faults">
+
+      <details class="fault-accordion">
+        <summary>How can I play computer audio on my phone?</summary>
+        <div class="fault-body">
+          <p>
+            Use Ausha to stream audio from a Linux computer to an Android phone
+            over your local Wi-Fi network. Start the sender on your computer,
+            scan its QR code with the Android app, and start listening.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Can I use my phone as a wireless speaker for my PC?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. Ausha lets you use your Android phone as an audio output device
+            for your Linux computer through your local network — no Bluetooth
+            or USB required.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Does Ausha require an internet connection?</summary>
+        <div class="fault-body">
+          <p>
+            No. Ausha streams audio entirely over your local network. No audio
+            is sent to any external server or cloud relay.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Does Ausha work with Linux?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. The Ausha sender runs on Linux. It captures the system's audio
+            output using ffmpeg and streams it to connected listeners.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Can I use my phone as a microphone for my PC?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. Start the sender with <code>--uplink</code> and enable call mode
+            in the Android app. Your computer will see the phone's microphone as
+            an input device named <code>ausha</code>.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Do I need Bluetooth or USB?</summary>
+        <div class="fault-body">
+          <p>
+            No. Ausha works entirely over Wi-Fi. Both devices just need to be
+            on the same local network.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Is Ausha open source?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. The full source code is available on
+            <a href="https://github.com/aaxis-em/ausha">GitHub</a>.
+            The Android app is also distributed through
+            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>,
+            the open-source Android app repository.
+          </p>
+        </div>
+      </details>
+
+    </div>
+
   </div>
 </section>
 
