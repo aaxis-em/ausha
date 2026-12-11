@@ -42,6 +42,7 @@ class PlaybackService : Service(), Transport.Controls {
 
     private lateinit var audioManager: AudioManager
     private lateinit var transport: Transport
+    private lateinit var proximityLock: ProximityScreenLock
     private val scope = CoroutineScope(Dispatchers.Main.immediate)
     private var wifiLock: WifiManager.WifiLock? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -78,6 +79,7 @@ class PlaybackService : Service(), Transport.Controls {
         super.onCreate()
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         transport = Transport(this, this)
+        proximityLock = ProximityScreenLock(this)
         createChannel()
         ContextCompat.registerReceiver(
             this,
@@ -199,6 +201,7 @@ class PlaybackService : Service(), Transport.Controls {
         if (target.callMode) {
             routeCallAudio()
             raiseCallVolume()
+            proximityLock.acquire()
         }
         Playback.engine.start(
             target.host,
@@ -212,6 +215,7 @@ class PlaybackService : Service(), Transport.Controls {
 
     private fun stopPlayback() {
         Playback.engine.stop()
+        proximityLock.release()
         restoreCallVolume()
         clearCallRouting()
         audioManager.mode = AudioManager.MODE_NORMAL
