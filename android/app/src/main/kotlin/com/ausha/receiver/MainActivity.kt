@@ -284,7 +284,7 @@ private fun CallMode(enabled: Boolean, granted: Boolean, onChange: (Boolean) -> 
                         enabled && !granted ->
                             "Needs permission to use the microphone."
                         enabled ->
-                            "This phone is the microphone. Choose “ausha” as the input " +
+                            "This phone is the microphone. Choose “Ausha (phone microphone)” as the input " +
                                 "in your call app. Sound quality drops while this is on."
                         else ->
                             "Send this phone’s microphone to the computer, to take a " +

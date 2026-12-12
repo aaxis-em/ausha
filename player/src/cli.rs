@@ -21,6 +21,7 @@ pub struct Cli {
     pub uplink: bool,
     pub uplink_port: u16,
     pub keep_speakers: bool,
+    pub virtual_sink: bool,
 }
 
 impl Default for Cli {
@@ -41,6 +42,7 @@ impl Default for Cli {
             uplink: false,
             uplink_port: config::DEFAULT_UPLINK_PORT,
             keep_speakers: false,
+            virtual_sink: false,
         }
     }
 }
@@ -65,8 +67,12 @@ Options:
   --encrypt               Encrypt the media payload with ChaCha20-Poly1305,
                           keyed by the pairing token. Ausha receivers follow
                           automatically; ffplay and --sdp-out cannot
+  --virtual-sink          Create an output named ausha_out that plays nowhere,
+                          make it the default and stream it, so audio is heard
+                          only on receivers. Removed, and the old default put
+                          back, when the sender stops. Linux only
   --uplink                Accept a receiver's microphone and publish it as a
-                          capture device named ausha, so a call taken on this
+                          capture device named ausha_in, so a call taken on this
                           machine can be spoken into from the phone. One
                           receiver at a time. Linux only
   --uplink-port <port>    UDP port the microphone arrives on (default 6998)
@@ -108,12 +114,16 @@ pub fn parse() -> Result<Cli, String> {
             "--uplink" => cli.uplink = true,
             "--uplink-port" => cli.uplink_port = parse_with(&flag, &value()?)?,
             "--keep-speakers" => cli.keep_speakers = true,
+            "--virtual-sink" => cli.virtual_sink = true,
             other => return Err(format!("unknown argument: {other}")),
         }
     }
 
     if cli.sdp_out.is_some() && cli.static_client.is_none() {
         return Err("--sdp-out requires --static-client".to_string());
+    }
+    if cli.virtual_sink && cli.capture.is_some() {
+        return Err("--virtual-sink and --capture both choose what to stream".to_string());
     }
     Ok(cli)
 }

@@ -37,7 +37,7 @@ becomes a wireless headset for a call you take on the computer.
 
 The computer captures what it is already playing and sends it to the phone. In
 call mode the phone sends its microphone back, and the computer offers that to
-your call app as an input device named **ausha**.
+your call app as an input device named **Ausha (phone microphone)**.
 
 ---
 
@@ -150,8 +150,8 @@ cd android && ./gradlew :app:installDebug
 Tap **Scan QR** in the app and point it at the code on your screen. Sound
 starts straight away.
 
-**For calls**, also turn on **Call mode** in the app, then pick **ausha** as
-the microphone in Zoom, Discord, Meet — whatever you are calling from.
+**For calls**, also turn on **Call mode** in the app, then pick **Ausha (phone
+microphone)** as the microphone in Zoom, Discord, Meet — whatever you are calling from.
 
 > **Use headphones on the phone for calls.** Speakerphone echo cancellation
 > has not been confirmed on real hardware yet, so without headphones the
@@ -174,6 +174,7 @@ On the computer, `ausha`:
 | Flag | What it does |
 |---|---|
 | `--uplink` | Also take the phone's microphone. Needed for call mode |
+| `--virtual-sink` | Play audio only on the phone, not on this computer. Adds an output named **Ausha (phone speaker)** and makes it the default until the sender stops |
 | `--encrypt` | Encrypt the audio |
 | `--token <code>` | Reuse a pairing code instead of a new one each start |
 | `--bitrate <kbps>` | Audio quality. Default 128 |

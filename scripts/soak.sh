@@ -27,7 +27,7 @@ Options:
   -p <preset>      Latency preset: low, balanced, stable (default balanced)
   -e               Encrypt the media path
   -u               Also run an uplink: one receiver sends a tone up, and the
-                   sender publishes it as the "ausha" capture device
+                   sender publishes it as the "ausha_in" capture device
   -h               Show this message
 USAGE
 }

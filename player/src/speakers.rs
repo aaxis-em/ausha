@@ -1,8 +1,9 @@
 //! Silences this machine's own speakers while any receiver is listening.
 
 use std::io;
-use std::process::Command;
 use std::sync::{Mutex, MutexGuard};
+
+use crate::pactl;
 
 /// The sink this process muted and has not yet unmuted.
 ///
@@ -87,25 +88,12 @@ impl Drop for Listening<'_> {
 }
 
 fn is_muted(sink: &str) -> io::Result<bool> {
-    let output = pactl(&["get-sink-mute", sink])?;
+    let output = pactl::run(&["get-sink-mute", sink])?;
     Ok(output.trim().ends_with("yes"))
 }
 
 fn set_mute(sink: &str, muted: bool) -> io::Result<()> {
-    pactl(&["set-sink-mute", sink, if muted { "1" } else { "0" }]).map(drop)
-}
-
-fn pactl(args: &[&str]) -> io::Result<String> {
-    let output = Command::new("pactl")
-        .args(args)
-        .output()
-        .map_err(|e| io::Error::other(format!("could not run pactl: {e}")))?;
-    if !output.status.success() {
-        return Err(io::Error::other(
-            String::from_utf8_lossy(&output.stderr).trim().to_string(),
-        ));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    pactl::run(&["set-sink-mute", sink, if muted { "1" } else { "0" }]).map(drop)
 }
 
 /// Recovers from poisoning: a session thread that panicked mid-update has
