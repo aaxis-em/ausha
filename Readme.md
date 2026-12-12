@@ -122,6 +122,14 @@ For calls as well:
 ausha --uplink
 ```
 
+To send sound to the phone only, not through this computer's speakers:
+
+```bash
+ausha --virtual-sink
+```
+
+That adds an output named **Ausha (phone speaker)** and makes it the default until the sender stops. To send only some apps, point those apps at that output and leave the rest on the computer speakers.
+
 It prints a pairing code and a QR code. Leave it running.
 
 > Needs Linux and ffmpeg built with `libopus`. The Windows sender is written

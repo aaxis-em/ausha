@@ -615,7 +615,7 @@ footer nav a:hover { color: var(--paper); }
         <p>
           Enable call mode to send your phone's microphone audio back to
           your computer. Your call app sees it as an input device named
-          <code>ausha</code>.
+          <strong>Ausha (phone microphone)</strong>.
         </p>
       </div>
 
@@ -693,7 +693,7 @@ footer nav a:hover { color: var(--paper); }
     <p class="section-intro">
       The computer captures what it is already playing and sends it to the
       phone. In call mode the phone sends its microphone back, and the computer
-      offers that to your call app as an input device named <code>ausha</code>.
+      offers that to your call app as an input device named <strong>Ausha (phone microphone)</strong>.
     </p>
   </div>
 </section>
@@ -718,6 +718,17 @@ footer nav a:hover { color: var(--paper); }
             <header><span>computer</span><span>calls too</span></header>
 <pre><span class="cue">$ </span>cargo run --release --bin ausha -- --uplink</pre>
           </div>
+          <p>To send sound to the phone only, not through this computer's speakers:</p>
+          <div class="term">
+            <header><span>computer</span><span>phone only</span></header>
+<pre><span class="cue">$ </span>cargo run --release --bin ausha -- --virtual-sink</pre>
+          </div>
+          <p>
+            That adds an output named <strong>Ausha (phone speaker)</strong> and
+            makes it the default until the sender stops. To send only some apps,
+            point those apps at that output and leave the rest on the computer
+            speakers.
+          </p>
           <p>
             It prints a pairing code and a QR code. Leave it running. You need
             Linux and ffmpeg built with <code>libopus</code>.
@@ -747,7 +758,7 @@ footer nav a:hover { color: var(--paper); }
           </p>
           <p>
             For calls, also turn on <strong>Call mode</strong> in the app, then
-            pick <code>ausha</code> as the microphone in Zoom, Discord, Meet —
+            pick <strong>Ausha (phone microphone)</strong> as the microphone in Zoom, Discord, Meet —
             whatever you are calling from.
           </p>
           <div class="note">
@@ -877,7 +888,7 @@ footer nav a:hover { color: var(--paper); }
           <p>
             Yes. Start the sender with <code>--uplink</code> and enable call mode
             in the Android app. Your computer will see the phone's microphone as
-            an input device named <code>ausha</code>.
+            an input device named <strong>Ausha (phone microphone)</strong>.
           </p>
         </div>
       </details>
