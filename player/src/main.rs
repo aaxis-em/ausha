@@ -3,6 +3,7 @@ mod capture;
 mod cli;
 mod control;
 mod ids;
+mod pactl;
 mod pairing;
 mod pipesource;
 mod registry;
@@ -11,6 +12,7 @@ mod sdp;
 mod shutdown;
 mod speakers;
 mod uplink;
+mod virtualsink;
 
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
@@ -33,10 +35,11 @@ fn main() {
 
     shutdown::listen();
     let result = run(cli);
-    // The uplink's PulseAudio module and the speakers' mute outlive this
-    // process, and the sessions that own them live on threads whose destructors
-    // a signal will not run.
+    // The uplink's PulseAudio module, the virtual sink and the speakers' mute
+    // outlive this process, and the sessions that own them live on threads
+    // whose destructors a signal will not run.
     pipesource::unload_all();
+    virtualsink::remove();
     speakers::restore();
 
     if let Err(e) = result {
@@ -46,7 +49,7 @@ fn main() {
 }
 
 /// What the uplink's capture device is called in everyone's input list.
-const MICROPHONE_NAME: &str = "ausha";
+const MICROPHONE_NAME: &str = "ausha_in";
 
 fn run(cli: cli::Cli) -> io::Result<()> {
     let token = cli.token.clone().unwrap_or_else(ids::random_token);
@@ -89,8 +92,14 @@ fn run(cli: cli::Cli) -> io::Result<()> {
         false => None,
     };
 
-    let input = capture::source::resolve(cli.capture.clone())?;
-    let speakers = match cli.keep_speakers {
+    let device = match cli.virtual_sink {
+        true => Some(virtualsink::create()?),
+        false => cli.capture.clone(),
+    };
+    let input = capture::source::resolve(device)?;
+    // A virtual sink already plays nowhere, and muting it can silence the
+    // monitor that is being streamed.
+    let speakers = match cli.keep_speakers || cli.virtual_sink {
         true => None,
         false => speakers::Speakers::behind(&input.device),
     };

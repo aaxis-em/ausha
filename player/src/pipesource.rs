@@ -20,6 +20,9 @@ use std::sync::Mutex;
 /// [`unload_all`] is the backstop for that path.
 static LOADED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+/// What call applications show in their input list.
+const DESCRIPTION: &str = "Ausha (phone microphone)";
+
 /// Unloads anything still loaded, for a shutdown that will not run destructors.
 pub fn unload_all() {
     let modules = std::mem::take(&mut *LOADED.lock().unwrap_or_else(|e| e.into_inner()));
@@ -135,6 +138,9 @@ fn load_module(name: &str, path: &Path, rate: u32, channels: u8) -> io::Result<S
         .arg("load-module")
         .arg("module-pipe-source")
         .arg(format!("source_name={name}"))
+        .arg(format!(
+            "source_properties='device.description=\"{DESCRIPTION}\"'"
+        ))
         .arg(format!("file={}", path.display()))
         .arg("format=s16le")
         .arg(format!("rate={rate}"))

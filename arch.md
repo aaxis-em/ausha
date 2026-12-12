@@ -519,7 +519,7 @@ pipeline::Pipeline   the same jitter buffer, FEC and concealment, at Voice depth
    ↓
 pipesource           s16le into a FIFO, metered out at real time
    ↓
-module-pipe-source   a capture device named "ausha"
+module-pipe-source   a capture device named "ausha_in"
 ```
 
 The receive half is the pipeline the phone already runs on the downlink, in the
@@ -743,7 +743,7 @@ concealment against a real sender.
 cargo run --release --bin ausha -- --uplink
 ```
 
-The **ausha** input appears straight away and stays for as long as the sender
+The **Ausha (phone microphone)** input, `ausha_in`, appears straight away and stays for as long as the sender
 runs, so it can be selected in the call application before the phone is
 anywhere near it. Switch call mode on in the app to start talking through it.
 To check the path without a phone:
@@ -751,7 +751,7 @@ To check the path without a phone:
 ```bash
 cargo run --release --bin ausha-recv -- --host <ip> --token <token> \
     --sink null --uplink-tone
-parecord --device=ausha --format=s16le --rate=48000 --channels=1 tone.wav
+parecord --device=ausha_in --format=s16le --rate=48000 --channels=1 tone.wav
 ```
 
 A 440 Hz tone in `tone.wav` means every link between the two works.
