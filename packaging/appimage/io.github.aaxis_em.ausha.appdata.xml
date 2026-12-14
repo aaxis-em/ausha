@@ -42,6 +42,9 @@
   </provides>
 
   <releases>
+    <release version="0.1.5" date="2026-12-14">
+      <description><p>Call mode names the microphone Ausha (phone microphone).</p></description>
+    </release>
     <release version="0.1.4" date="2026-12-12">
       <description><p>The sender can add an output named Ausha (phone speaker) and stream only that, so chosen apps are heard on the phone and not on this computer.</p></description>
     </release>

@@ -38,8 +38,8 @@ android {
         applicationId = "com.ausha.receiver"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.5"
         ndk { abiFilters += abis }
     }
 
