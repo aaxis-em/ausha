@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Play Computer Audio on Your Phone – Ausha</title>
+<title>Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha</title>
 
 <meta
   name="description"
-  content="Play computer audio on your Android phone over Wi-Fi. Ausha is a free, open-source Linux audio streaming tool with two-way audio support."
+  content="Play Linux computer audio on your Android phone over Wi-Fi and use your phone as a PC microphone for calls. Free, open-source two-way wireless headset."
 >
 
 <meta name="robots" content="index, follow">
@@ -22,15 +22,15 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ausha">
-<meta property="og:title" content="Play Computer Audio on Your Phone – Ausha">
-<meta property="og:description" content="Stream Linux computer audio to your Android phone over your local Wi-Fi network. Free and open source.">
+<meta property="og:title" content="Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha">
+<meta property="og:description" content="Stream Linux audio to Android over local Wi-Fi and send your phone's mic back for calls. Free, open source, no manual PulseAudio setup.">
 <meta property="og:url" content="https://aaxis-em.github.io/ausha/">
 <meta property="og:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Play Computer Audio on Your Phone – Ausha">
-<meta name="twitter:description" content="Turn your Android phone into a wireless speaker for your Linux computer.">
+<meta name="twitter:title" content="Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha">
+<meta name="twitter:description" content="Turn your Android phone into a two-way wireless speaker and microphone for your Linux PC over Wi-Fi.">
 <meta name="twitter:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
 
 <!-- Structured data -->
@@ -41,7 +41,14 @@
   "name": "Ausha",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Linux, Android",
-  "description": "Open-source local network audio streaming software that lets users play Linux computer audio on Android phones and use their phone as a computer microphone.",
+  "description": "Open-source local Wi-Fi audio streaming software that turns an Android phone into a two-way wireless speaker and microphone for a Linux computer, with automatic virtual mic and speaker devices.",
+  "featureList": [
+    "Stream Linux PC audio to Android over local Wi-Fi",
+    "Two-way call mode using Android phone as a PC microphone",
+    "Automatic virtual microphone and speaker creation on Linux",
+    "QR code pairing on local network with no cloud or internet required",
+    "Open-source Rust sender and F-Droid Android app"
+  ],
   "url": "https://aaxis-em.github.io/ausha/",
   "downloadUrl": "https://f-droid.org/en/packages/com.ausha.receiver/",
   "isAccessibleForFree": true,
@@ -411,6 +418,7 @@ td:first-child { color: var(--paper); }
 td code, p code, li code, dd code { font-family: var(--mono); font-size: 0.88em; color: var(--paper); }
 .state { font-family: var(--mono); font-size: 12px; }
 .state.on { color: var(--good); }
+.state.warn { color: var(--warn); }
 .state.off { color: var(--paper-3); }
 
 /* ---------- faults ---------- */
@@ -533,21 +541,21 @@ footer nav a:hover { color: var(--paper); }
   </div>
 
   <div class="wrap">
-    <p class="eyebrow">Local network audio</p>
-    <h1>Play Your Computer's Audio on Your Phone</h1>
-    <p class="tagline-sub">Your computer's sound, on your phone.</p>
+    <p class="eyebrow">Two-way local network audio</p>
+    <h1>Play Computer Audio on Your Phone — and Use It as Your Mic</h1>
+    <p class="tagline-sub">Your phone as a wireless speaker and microphone for your Linux PC.</p>
     <p class="lede">
-      Play whatever your computer is playing through your phone on the same
-      WiFi. Turn on call mode and it goes both ways — the phone becomes the
-      computer's microphone, so you can take a call on the computer from
-      across the room.
+      Most audio-streaming apps only go one way. Ausha plays whatever your
+      computer is playing on your phone over Wi-Fi — and in call mode, sends
+      your phone's microphone straight back to your PC as a ready-to-use
+      input device.
     </p>
     <div class="spec">
-      <span>music and video</span>
-      <span>two-way for calls</span>
-      <span>local network only</span>
-      <span>Linux sender</span>
-      <span>Android &amp; desktop listeners</span>
+      <span>speaker + mic (two-way)</span>
+      <span>auto virtual mic on Linux</span>
+      <span>local Wi-Fi only</span>
+      <span>open source &amp; F-Droid</span>
+      <span>Linux &amp; Android</span>
     </div>
 
     <div class="hero-actions">
@@ -693,8 +701,55 @@ footer nav a:hover { color: var(--paper); }
     <p class="section-intro">
       The computer captures what it is already playing and sends it to the
       phone. In call mode the phone sends its microphone back, and the computer
-      offers that to your call app as an input device named <strong>Ausha (phone microphone)</strong>.
+      automatically exposes it to Zoom, Discord, or Meet as
+      <strong>Ausha (phone microphone)</strong> — no manual PulseAudio or
+      PipeWire virtual sink setup required.
     </p>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Ausha</th>
+            <th>One-way audio apps</th>
+            <th>Mic-only apps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Play PC audio on phone (speaker)</td>
+            <td><span class="state on">included</span></td>
+            <td><span class="state on">included</span></td>
+            <td><span class="state off">no</span></td>
+          </tr>
+          <tr>
+            <td>Phone mic back to PC (call mode)</td>
+            <td><span class="state on">included (--uplink)</span></td>
+            <td><span class="state off">no</span></td>
+            <td><span class="state on">included</span></td>
+          </tr>
+          <tr>
+            <td>Simultaneous two-way headset mode</td>
+            <td><span class="state on">yes, one app</span></td>
+            <td><span class="state off">no</span></td>
+            <td><span class="state off">no</span></td>
+          </tr>
+          <tr>
+            <td>Auto Linux virtual mic &amp; speaker</td>
+            <td><span class="state on">automatic</span></td>
+            <td><span class="state warn">manual pactl / PipeWire</span></td>
+            <td><span class="state warn">varies</span></td>
+          </tr>
+          <tr>
+            <td>Open source &amp; F-Droid</td>
+            <td><span class="state on">yes</span></td>
+            <td><span class="state warn">some closed-source</span></td>
+            <td><span class="state warn">some closed-source</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
@@ -883,12 +938,40 @@ footer nav a:hover { color: var(--paper); }
       </details>
 
       <details class="fault-accordion">
-        <summary>Can I use my phone as a microphone for my PC?</summary>
+        <summary>Can I use my phone as both a speaker and a microphone at the same time?</summary>
         <div class="fault-body">
           <p>
-            Yes. Start the sender with <code>--uplink</code> and enable call mode
-            in the Android app. Your computer will see the phone's microphone as
-            an input device named <strong>Ausha (phone microphone)</strong>.
+            Yes — that is Ausha's two-way call mode. Your computer's audio
+            streams to your phone while your phone's microphone streams back to
+            your computer simultaneously over Wi-Fi, turning your phone into a
+            wireless headset for Zoom, Discord, or Meet.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Can I use my phone as a microphone for my PC without manual PulseAudio setup?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. Unlike tools that require manually creating null sinks and
+            remapping sources in PulseAudio or PipeWire, starting Ausha with
+            <code>--uplink</code> automatically creates an input device named
+            <strong>Ausha (phone microphone)</strong>. Enable call mode in the
+            Android app and select it in any call app.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>How is Ausha different from AudioRelay, Audio Share, or WO Mic?</summary>
+        <div class="fault-body">
+          <p>
+            Most PC-to-phone audio tools (like Audio Share) only stream one way,
+            while mic apps (like WO Mic) only send your phone's microphone.
+            AudioRelay is closed-source and requires manual virtual-sink
+            configuration on Linux to act as a microphone. Ausha is open source,
+            available on F-Droid, and handles both speaker and microphone in
+            one two-way session.
           </p>
         </div>
       </details>
@@ -935,7 +1018,7 @@ footer nav a:hover { color: var(--paper); }
         </g>
       </svg>
     </span>
-    <p>Ausha — your computer's sound on your phone, over your own WiFi.</p>
+    <p>Ausha — your phone as a wireless speaker and microphone for your Linux PC, over your own WiFi.</p>
     <nav>
       <a href="https://github.com/aaxis-em/ausha">Source</a>
       <a href="https://github.com/aaxis-em/ausha/blob/main/arch.md">Architecture</a>
