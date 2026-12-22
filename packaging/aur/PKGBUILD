@@ -1,7 +1,7 @@
 # Maintainer: Aaxis-em <aashishadhikari693@gmail.com>
 
 pkgname=ausha
-pkgver=0.1.5
+pkgver=0.1.6
 pkgrel=1
 pkgdesc='Stream desktop audio to receivers on the local network, and use a phone as the microphone'
 arch=('x86_64' 'aarch64')

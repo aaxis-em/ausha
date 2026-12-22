@@ -42,6 +42,9 @@
   </provides>
 
   <releases>
+    <release version="0.1.6" date="2026-12-22">
+      <description><p>Mute from the phone or the computer, a Connect, Streamer and Phone app, and playback that stays up when latency or call mode changes.</p></description>
+    </release>
     <release version="0.1.5" date="2026-12-14">
       <description><p>Call mode names the microphone Ausha (phone microphone).</p></description>
     </release>

@@ -54,7 +54,7 @@ machine does not get Ausha from `apt install ausha`, `dnf install ausha` or
 [releases page](https://github.com/aaxis-em/ausha/releases), then install that
 file. Updates are the same: download the new release and install it again.
 
-The commands below use **0.1.5**. If a newer release is on the page, use those
+The commands below use **0.1.6**. If a newer release is on the page, use those
 filenames instead.
 
 ## On the computer
@@ -62,29 +62,29 @@ filenames instead.
 Debian, Ubuntu or Mint:
 
 ```bash
-sudo apt install ./ausha_0.1.5_amd64.deb
+sudo apt install ./ausha_0.1.6_amd64.deb
 ```
 
 Fedora, RHEL or openSUSE:
 
 ```bash
-sudo dnf install ./ausha-0.1.5-1.x86_64.rpm
+sudo dnf install ./ausha-0.1.6-1.x86_64.rpm
 ```
 
 Arch, or any other distribution — a static build that needs no libraries:
 
 ```bash
-tar xf ausha-0.1.5-x86_64-linux-musl.tar.gz
-cd ausha-0.1.5-x86_64-linux-musl
+tar xf ausha-0.1.6-x86_64-linux-musl.tar.gz
+cd ausha-0.1.6-x86_64-linux-musl
 sudo ./install.sh                   # or: prefix=$HOME/.local ./install.sh
 ```
 
 There is an AppImage too, if you would rather not install anything:
 
 ```bash
-chmod +x ausha-0.1.5-x86_64.AppImage
-./ausha-0.1.5-x86_64.AppImage              # the sender
-./ausha-0.1.5-x86_64.AppImage recv --help  # the receiver
+chmod +x ausha-0.1.6-x86_64.AppImage
+./ausha-0.1.6-x86_64.AppImage              # the sender
+./ausha-0.1.6-x86_64.AppImage recv --help  # the receiver
 ```
 
 You need **ffmpeg** built with libopus and **pactl** on the machine. The `.deb`

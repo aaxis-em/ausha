@@ -51,5 +51,8 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/ausha-recv.1.gz
 
 %changelog
+* Tue Dec 22 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.6-1
+- Mute, Connect/Streamer/Phone, and playback that stays up on a mode switch.
+
 * Sun Sep 20 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.0-1
 - First release.

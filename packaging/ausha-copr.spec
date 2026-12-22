@@ -2,7 +2,7 @@
 # scripts/package.sh already compiled, which COPR cannot use.
 
 Name:           ausha
-Version:        0.1.5
+Version:        0.1.6
 Release:        1%{?dist}
 Summary:        Stream desktop audio to receivers on the local network
 
@@ -85,5 +85,8 @@ cargo test --release --locked -p ausha-core -p ausha-client -p player
 %{_datadir}/icons/hicolor/512x512/apps/ausha.png
 
 %changelog
+* Tue Dec 22 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.6-1
+- Mute, Connect/Streamer/Phone, and playback that stays up on a mode switch.
+
 * Tue Dec 22 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.5-1
 - Source-built package for COPR, from the v0.1.5 tag.

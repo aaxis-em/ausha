@@ -1,3 +1,10 @@
+ausha (0.1.6-1) UNRELEASED; urgency=medium
+
+  * Mute from the phone or the computer, a Connect, Streamer and Phone app,
+    and playback that stays up when latency or call mode changes.
+
+ -- Aaxis-em <aashishadhikari693@gmail.com>  Tue, 22 Dec 2026 17:40:00 +0545
+
 ausha (0.1.5-1) UNRELEASED; urgency=medium
 
   * Source package that builds ausha and ausha-recv from the Rust workspace.

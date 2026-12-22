@@ -1,0 +1,3 @@
+• Mute the phone microphone from the Phone screen, or with ausha mute on the computer.
+• Connect, Streamer and Phone are separate screens. Swipe to switch Streamer and Phone.
+• Changing latency or call mode no longer drops playback.
