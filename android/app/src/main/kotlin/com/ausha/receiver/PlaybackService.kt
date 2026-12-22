@@ -134,6 +134,7 @@ class PlaybackService : Service(), Transport.Controls {
         transport.describe(next.host)
 
         startForegroundCompat()
+        Playback.preparePlayback = { applyAudioPath() }
         // Playing first: registering the callback reports the current default
         // network straight away, and that arrives as a reconnect if the engine
         // is not already running.
@@ -143,8 +144,9 @@ class PlaybackService : Service(), Transport.Controls {
     }
 
     /**
-     * Latency and call mode are agreed in the handshake, so changing either
-     * rebuilds the session. The host and token stay with the service: the
+     * Call mode is agreed in the handshake, so changing it rebuilds the
+     * session. Latency is only the phone's jitter buffer, so that change stays
+     * on the live session. The host and token stay with the service: the
      * activity that collected them may already have been destroyed.
      */
     private fun reconfigure(intent: Intent): Int {
@@ -164,11 +166,12 @@ class PlaybackService : Service(), Transport.Controls {
         target = next
         transport.describe(next.host)
         startForegroundCompat()
+        Playback.preparePlayback = { applyAudioPath() }
         ignoreNoisyUntil = SystemClock.elapsedRealtime() + ROUTE_SETTLE_MS
         Log.i(TAG, "reconfigure callMode=${next.callMode} latency=${next.latency}")
-        if (next != current) {
-            stopPlayback()
-            onPlay()
+        when {
+            next.callMode != current.callMode -> onPlay()
+            next.latency != current.latency -> Playback.engine.setLatency(next.latency)
         }
         watchNetwork()
         return START_STICKY
@@ -195,6 +198,7 @@ class PlaybackService : Service(), Transport.Controls {
 
     override fun onDestroy() {
         stopPlayback()
+        Playback.preparePlayback = {}
         releaseLocks()
         unwatchNetwork()
         abandonFocus()
@@ -233,7 +237,7 @@ class PlaybackService : Service(), Transport.Controls {
 
     private fun startPlayback() {
         val target = target ?: return
-        applyAudioPath()
+        ignoreNoisyUntil = SystemClock.elapsedRealtime() + ROUTE_SETTLE_MS
         Log.i(TAG, "startPlayback callMode=${target.callMode} latency=${target.latency}")
         Playback.engine.start(
             target.host,
@@ -246,6 +250,9 @@ class PlaybackService : Service(), Transport.Controls {
     }
 
     /**
+     * Applied when a session is about to play, not when a reconnect starts, so
+     * the current track keeps its route until the new handshake has finished.
+     *
      * The echo canceller only works on the communication path, and the whole
      * path — capture, playback and this mode — has to be on it together or it
      * has nothing to cancel against.
@@ -610,7 +617,12 @@ object Playback {
     val state: StateFlow<AudioEngine.State> = current
     val muted: StateFlow<Boolean> = mutedState
 
-    val engine = AudioEngine { current.value = it }
+    @Volatile var preparePlayback: () -> Unit = {}
+
+    val engine = AudioEngine(
+        onState = { current.value = it },
+        onHandoff = { preparePlayback() },
+    )
 
     fun setMuted(on: Boolean) {
         engine.setMuted(on)

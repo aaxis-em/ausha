@@ -190,6 +190,12 @@ impl Client {
     pub fn stats(&self) -> Stats {
         self.pipeline.stats()
     }
+
+    /// Changes the playback buffer preset. Call from the same thread as
+    /// [`fill`](Self::fill): the pipeline is owned there.
+    pub fn set_latency(&mut self, latency: Latency) {
+        self.pipeline.set_latency(latency);
+    }
 }
 
 impl Drop for Client {

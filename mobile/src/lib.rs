@@ -9,7 +9,7 @@ use std::ffi::c_void;
 
 use jni::JNIEnv;
 use jni::objects::{JClass, JFloatArray, JString, ReleaseMode};
-use jni::sys::{jfloat, jint, jlong, jstring};
+use jni::sys::{jint, jlong, jstring};
 
 use ausha_client::{Client, Config, Latency};
 
@@ -111,16 +111,14 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeFill(
     let Some(handle) = to_handle(handle) else {
         return -1;
     };
-    // Safety: `output` is a Java float array the caller owns for the duration
-    // of this call; CopyBack writes the samples back on drop.
-    let mut elements = match unsafe { env.get_array_elements(&output, ReleaseMode::CopyBack) } {
-        Ok(elements) => elements,
-        Err(_) => return -1,
-    };
-    let samples: &mut [f32] = unsafe {
-        std::slice::from_raw_parts_mut(elements.as_mut_ptr() as *mut jfloat, elements.len())
-    };
-    handle.client.fill(samples).filled as jint
+    // Critical access prefers pinning the Java array over copying it. Fill
+    // itself makes no JNI calls and never blocks, which is what that API needs.
+    let mut elements =
+        match unsafe { env.get_array_elements_critical(&output, ReleaseMode::CopyBack) } {
+            Ok(elements) => elements,
+            Err(_) => return -1,
+        };
+    handle.client.fill(&mut elements).filled as jint
 }
 
 /// Interleaved samples one uplink frame needs, or 0 when the sender granted no
@@ -138,6 +136,27 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeUplinkFrame(
             .map_or(0, |uplink| uplink.frame_len() as jint),
         None => 0,
     }
+}
+
+/// Changes the jitter-buffer preset. Call from the playback thread, which is
+/// the only owner of the pipeline.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_ausha_receiver_Native_nativeSetLatency(
+    _env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    latency: jint,
+) -> jint {
+    let Some(handle) = to_handle(handle) else {
+        return -1;
+    };
+    handle.client.set_latency(match latency {
+        0 => Latency::Low,
+        2 => Latency::Stable,
+        3 => Latency::Voice,
+        _ => Latency::Balanced,
+    });
+    0
 }
 
 /// Silences or restores the microphone on the sender. Safe to call from the
@@ -180,11 +199,8 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeUplinkSend(
         Ok(elements) => elements,
         Err(_) => return -1,
     };
-    let samples: &[f32] =
-        unsafe { std::slice::from_raw_parts(elements.as_ptr() as *const jfloat, elements.len()) };
-
     match handle.client.uplink() {
-        Some(uplink) => match uplink.send(samples) {
+        Some(uplink) => match uplink.send(&elements) {
             Ok(()) => 0,
             Err(e) => {
                 log::warn!("uplink send failed: {e}");
@@ -201,8 +217,10 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeStats(
     _class: JClass,
     handle: jlong,
 ) -> jstring {
+    // The monitor is the copy the playback thread publishes, so the UI can
+    // read stats without touching the pipeline the audio thread owns.
     let json = match to_handle(handle) {
-        Some(handle) => serde_json::to_string(&handle.client.stats()).unwrap_or_default(),
+        Some(handle) => serde_json::to_string(&handle.client.monitor().stats()).unwrap_or_default(),
         None => String::new(),
     };
     env.new_string(json)

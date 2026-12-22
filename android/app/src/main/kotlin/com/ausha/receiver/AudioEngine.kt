@@ -9,15 +9,17 @@ import android.os.Process
 import android.util.Log
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Pulls audio from the Rust core into an [AudioTrack] on a dedicated thread.
  *
  * The pull loop is deliberately the only caller of [Native.nativeFill]; the UI
- * reads [stats] instead, which the core guards separately.
+ * reads [snapshotStats] instead, which the core publishes separately.
  */
 class AudioEngine(
     private val onState: (State) -> Unit,
+    private val onHandoff: () -> Unit = {},
 ) {
     enum class State { Idle, Connecting, Playing, Stopped, Failed }
 
@@ -40,13 +42,17 @@ class AudioEngine(
         }
     }
 
+    private val lock = Any()
     private val running = AtomicBoolean(false)
     private var thread: Thread? = null
+    private var retiring: Thread? = null
+    @Volatile private var session = 0
+    @Volatile private var generation = 0
 
     @Volatile private var handle: Long = 0
     @Volatile private var capture: Microphone? = null
     private val muted = AtomicBoolean(false)
-    @Volatile var stats: Stats = Stats(); private set
+    private val pendingLatency = AtomicInteger(-1)
     @Volatile var failure: String? = null; private set
 
     fun start(
@@ -58,30 +64,67 @@ class AudioEngine(
         callMode: Boolean = false,
         simulateLoss: Int = 0,
     ) {
-        if (running.getAndSet(true)) return
-        muted.set(false)
-        failure = null
-        onState(State.Connecting)
-        thread = Thread(
-            { run(host, port, token, name, latency, callMode, simulateLoss) },
-            "ausha-audio",
-        ).also { it.start() }
+        synchronized(lock) {
+            val previous = thread
+            retiring = previous
+            muted.set(false)
+            failure = null
+            val mine = ++generation
+            if (previous?.isAlive != true) onState(State.Connecting)
+            thread = Thread(
+                {
+                    connectThenPlay(
+                        mine,
+                        previous,
+                        host,
+                        port,
+                        token,
+                        name,
+                        latency,
+                        callMode,
+                        simulateLoss,
+                    )
+                },
+                "ausha-audio",
+            ).also { it.start() }
+        }
     }
 
     fun stop() {
-        running.set(false)
-        thread?.join(2000)
-        thread = null
-        muted.set(false)
+        val current: Thread?
+        val previous: Thread?
+        synchronized(lock) {
+            generation += 1
+            stopLocked(join = false)
+            current = thread
+            previous = retiring
+        }
+        current?.join(STOP_JOIN_MS)
+        previous?.join(STOP_JOIN_MS)
+        synchronized(lock) {
+            if (thread === current && current?.isAlive != true) thread = null
+            if (retiring === previous && previous?.isAlive != true) retiring = null
+        }
     }
 
-    val isRunning: Boolean get() = running.get()
+    val isRunning: Boolean
+        get() = running.get() || thread?.isAlive == true || retiring?.isAlive == true
+
+    /**
+     * Changes the jitter-buffer preset on the live session. The playback
+     * thread is the pipeline's owner, so this only records the request.
+     */
+    fun setLatency(latency: Latency) {
+        pendingLatency.set(latency.ordinal)
+    }
 
     val isMuted: Boolean get() = muted.get()
 
-    /** Safe to call from the UI: this engine still publishes stats from the audio thread. */
-    fun snapshotStats(): Stats = stats
-
+    /** Safe to call from the UI: the native side reads the published monitor copy. */
+    fun snapshotStats(): Stats = synchronized(lock) {
+        val current = handle
+        if (current == 0L) Stats() else Stats.parse(Native.nativeStats(current))
+    }
 
     /**
      * Stops sending the room. Capture keeps running so the device clock stays
@@ -90,11 +133,30 @@ class AudioEngine(
      */
     fun setMuted(on: Boolean) {
         muted.set(on)
-        val current = handle
-        if (current != 0L) Native.nativeSetMuted(current, if (on) 1 else 0)
+        synchronized(lock) {
+            val current = handle
+            if (current != 0L) Native.nativeSetMuted(current, if (on) 1 else 0)
+        }
     }
 
-    private fun run(
+    private fun stopLocked(join: Boolean) {
+        running.set(false)
+        capture?.wake()
+        muted.set(false)
+        val current = thread ?: return
+        if (!join) return
+        current.join(STOP_JOIN_MS)
+        if (!current.isAlive) thread = null
+    }
+
+    /**
+     * Opens the new session while the old one is still playing, then swaps.
+     * Tearing the old session down first is what made the sender unmute the
+     * laptop speakers for the length of a handshake.
+     */
+    private fun connectThenPlay(
+        mine: Int,
+        previous: Thread?,
         host: String,
         port: Int,
         token: String,
@@ -104,10 +166,9 @@ class AudioEngine(
         simulateLoss: Int,
     ) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-        var track: AudioTrack? = null
-        var microphone: Thread? = null
+        var localHandle = 0L
         try {
-            handle = Native.nativeConnect(
+            localHandle = Native.nativeConnect(
                 host,
                 port,
                 token,
@@ -116,29 +177,89 @@ class AudioEngine(
                 latency.ordinal,
                 if (callMode) 1 else 0,
             )
-            if (handle == 0L) throw IOException("could not connect")
-            if (callMode) microphone = startMicrophone(handle)
+            if (localHandle == 0L) throw IOException("could not connect")
+            val superseded = synchronized(lock) {
+                if (generation != mine) {
+                    true
+                } else {
+                    session = mine
+                    false
+                }
+            }
+            if (superseded) {
+                Native.nativeDisconnect(localHandle)
+                return
+            }
+            previous?.join(STOP_JOIN_MS)
+            if (previous?.isAlive == true) {
+                Log.e(TAG, "previous playback thread did not stop")
+                Native.nativeDisconnect(localHandle)
+                localHandle = 0L
+                if (generation == mine) {
+                    failure = "previous playback thread did not stop"
+                    onState(State.Failed)
+                }
+                return
+            }
+            synchronized(lock) {
+                if (generation != mine) {
+                    Native.nativeDisconnect(localHandle)
+                    localHandle = 0L
+                    return
+                }
+                running.set(true)
+                handle = localHandle
+                retiring = null
+            }
+            onHandoff()
+            play(mine, localHandle, callMode)
+            localHandle = 0L
+        } catch (e: Throwable) {
+            Log.w(TAG, "playback failed", e)
+            if (localHandle != 0L) {
+                runCatching { Native.nativeDisconnect(localHandle) }
+            }
+            if (generation != mine) return
+            if (previous?.isAlive == true) {
+                Log.w(TAG, "reconnect failed, keeping the current session")
+                return
+            }
+            failure = e.message ?: e.javaClass.simpleName
+            onState(State.Failed)
+        }
+    }
+
+    private fun play(mine: Int, localHandle: Long, callMode: Boolean) {
+        var track: AudioTrack? = null
+        var microphone: Thread? = null
+        try {
+            if (session != mine || !running.get()) {
+                if (session == mine) onState(State.Stopped)
+                return
+            }
+            if (callMode) microphone = startMicrophone(localHandle, mine)
 
             track = buildTrack(callMode)
             // One 20 ms frame of stereo, matching the sender's packet cadence.
             val chunk = FloatArray(FRAME_SAMPLES * CHANNELS)
             track.play()
-            onState(State.Playing)
+            if (session == mine) onState(State.Playing)
             logRouting(track, callMode)
 
-            while (running.get() && Native.nativeIsRunning(handle) == 1) {
-                Native.nativeFill(handle, chunk)
+            while (session == mine && running.get() && Native.nativeIsRunning(localHandle) == 1) {
+                applyPendingLatency(localHandle)
+                Native.nativeFill(localHandle, chunk)
                 // Blocking writes pace this loop against the audio clock.
                 track.write(chunk, 0, chunk.size, AudioTrack.WRITE_BLOCKING)
-                stats = Stats.parse(Native.nativeStats(handle))
             }
-            onState(State.Stopped)
+            if (session == mine) onState(State.Stopped)
         } catch (e: Throwable) {
             Log.w(TAG, "playback failed", e)
-            failure = e.message ?: e.javaClass.simpleName
-            onState(State.Failed)
+            if (session == mine) {
+                failure = e.message ?: e.javaClass.simpleName
+                onState(State.Failed)
+            }
         } finally {
-            running.set(false)
             runCatching { track?.stop() }
             runCatching { track?.release() }
             // The microphone thread sends into the same handle, so it has to be
@@ -147,19 +268,27 @@ class AudioEngine(
             // blocking read that nothing else ends.
             capture?.wake()
             runCatching { microphone?.join(MICROPHONE_STOP_MS) }
-            capture = null
-            if (handle != 0L) {
-                if (microphone?.isAlive == true) {
-                    // Freeing the handle under a thread still sending into it
-                    // is a use-after-free. Leaking one session is the lesser
-                    // fault; the sender reaps it when the keepalive times out.
-                    Log.e(TAG, "microphone thread did not stop; leaking the session")
-                } else {
-                    Native.nativeDisconnect(handle)
+            if (session == mine) capture = null
+            if (localHandle != 0L) {
+                synchronized(lock) {
+                    if (microphone?.isAlive == true) {
+                        // Freeing the handle under a thread still sending into it
+                        // is a use-after-free. Leaking one session is the lesser
+                        // fault; the sender reaps it when the keepalive times out.
+                        Log.e(TAG, "microphone thread did not stop; leaking the session")
+                    } else {
+                        Native.nativeDisconnect(localHandle)
+                    }
+                    if (handle == localHandle) handle = 0
                 }
-                handle = 0
             }
+            if (session == mine) running.set(false)
         }
+    }
+
+    private fun applyPendingLatency(handle: Long) {
+        val next = pendingLatency.getAndSet(-1)
+        if (next >= 0) Native.nativeSetLatency(handle, next)
     }
 
     /**
@@ -186,7 +315,7 @@ class AudioEngine(
      * whatever touches the handle has to be gone before [run] frees it, and one
      * owner makes that orderable.
      */
-    private fun startMicrophone(handle: Long): Thread? {
+    private fun startMicrophone(handle: Long, mine: Int): Thread? {
         val frameSamples = Native.nativeUplinkFrame(handle)
         if (frameSamples <= 0) {
             Log.w(TAG, "call mode asked for but the sender granted no microphone")
@@ -194,18 +323,18 @@ class AudioEngine(
         }
         val microphone = Microphone(frameSamples)
         capture = microphone
-        return Thread({ captureLoop(handle, microphone, frameSamples) }, "ausha-mic")
+        return Thread({ captureLoop(handle, microphone, frameSamples, mine) }, "ausha-mic")
             .also { it.start() }
     }
 
-    private fun captureLoop(handle: Long, microphone: Microphone, frameSamples: Int) {
+    private fun captureLoop(handle: Long, microphone: Microphone, frameSamples: Int, mine: Int) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         try {
             if (!microphone.open()) return
             val frame = FloatArray(frameSamples)
             // The blocking read paces this loop against the capture clock, the
             // way the blocking write paces playback against the output clock.
-            while (running.get()) {
+            while (session == mine && running.get()) {
                 if (microphone.read(frame) != frameSamples) continue
                 if (muted.get()) frame.fill(0f)
                 Native.nativeUplinkSend(handle, frame)
@@ -269,6 +398,9 @@ class AudioEngine(
 
     companion object {
         private const val TAG = "ausha"
+
+        /** Handshake, audio write and microphone join can outlast a short wait. */
+        private const val STOP_JOIN_MS = 3000L
 
         /** Long enough for a released device to end a read, short of a hang. */
         private const val MICROPHONE_STOP_MS = 2000L
