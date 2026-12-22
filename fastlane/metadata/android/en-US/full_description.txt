@@ -1,6 +1,8 @@
+Ausha — phone as headset for Linux. Two-way audio over Wi-Fi.
+
 Ausha turns your phone into a wireless speaker for your computer, and into the computer's microphone on the way back.
 
-Whatever the computer is playing — music, a video, a call — comes out of the phone over your Wi-Fi, with a delay small enough to watch video against. Turn on call mode and the phone's microphone goes back the other way, so the phone works as a wireless headset for a call you take on the computer.
+Whatever the computer is playing — music, a video, a call — comes out of the phone over your Wi-Fi, with a delay small enough to watch video against. Swipe to Phone and the phone's microphone goes back the other way, so the phone works as a wireless headset for a call you take on the computer. Mute silences that microphone without ending the call.
 
 <b>You also need the sender on your computer</b>
 

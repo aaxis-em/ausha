@@ -1,5 +1,9 @@
 # Publishing the Android app on F-Droid
 
+The app is published at
+[f-droid.org/packages/com.ausha.receiver](https://f-droid.org/packages/com.ausha.receiver/).
+This file is the maintainer notes for cutting the next release.
+
 F-Droid does not build from this directory. It builds from its own repository,
 `fdroiddata`, using a recipe that has to be submitted there. This directory
 holds our copy of that recipe so it is reviewed alongside the code it builds,
@@ -52,7 +56,7 @@ Six things, each of which is easy to break:
    `UpdateCheckMode: Tags ^v[0-9.]+$` looks for exactly this shape, and a signed
    tag is what lets F-Droid trust the commit it builds.
 4. Confirm the tag builds from a clean checkout (below).
-5. For the first release only, open a merge request against
+5. If the app is not yet in F-Droid, open a merge request against
    [fdroiddata](https://gitlab.com/fdroid/fdroiddata) adding
    `metadata/com.ausha.receiver.yml` — a copy of the file next to this README.
    Run `fdroid lint com.ausha.receiver` and `fdroid rewritemeta
@@ -110,8 +114,9 @@ so name them in the order they should be read: `1_pairing.png`,
 no device frame and no added captions. Anything that is not an image is ignored,
 which is why the directory holds a `.gitkeep`.
 
-Worth showing, in this order: the QR pairing screen, playback running with the
-latency and loss statistics visible, and call mode switched on.
+Worth showing, in this order: the Connect screen with Scan QR, Streamer
+playing with Details open so latency and loss are visible, and Phone with
+Mute and End.
 
 ## Signing
 
