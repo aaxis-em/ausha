@@ -762,15 +762,18 @@ footer nav a:hover { color: var(--paper); }
     <h2>Packages, then the phone app.</h2>
 
     <p class="section-intro">
-      Linux packages and the Android app are published. There is not yet an
-      apt repository, a dnf repository, or an AUR package, so install the
-      downloaded file. Updates work the same way: download the new release
-      and install it again. Download the files from the
+      Linux packages and the Android app are published. Ubuntu 26.04,
+      Ubuntu 26.10, Debian Testing, Fedora 44 and Fedora 45 can install
+      from the
+      <a href="https://build.opensuse.org/project/show/home:aaxis0em:ausha">Open Build Service repositories</a>.
+      Ubuntu 24.04, Debian 13, Mint, RHEL, openSUSE and Arch still install
+      a downloaded file from the
       <a href="https://github.com/aaxis-em/ausha/releases">releases page</a>.
-      Filenames below are for <strong>0.1.6</strong>; if a newer release is
-      on the page, use those names instead. The <code>.deb</code> and
-      <code>.rpm</code> pull in <code>ffmpeg</code> and <code>pactl</code>.
-      The tarball and AppImage need those already on the machine.
+      There is not yet an AUR package. Filenames below are for
+      <strong>0.1.6</strong>; if a newer release is on the page, use those
+      names instead. The <code>.deb</code> and <code>.rpm</code> pull in
+      <code>ffmpeg</code> and <code>pactl</code>. The tarball and AppImage
+      need those already on the machine.
     </p>
 
     <div class="steps">
@@ -778,6 +781,17 @@ footer nav a:hover { color: var(--paper); }
         <span class="n">01</span>
         <h3>On Debian, Ubuntu or Mint</h3>
         <div class="detail">
+          <p>Ubuntu 26.04, from the repository:</p>
+          <div class="term">
+            <header><span>computer</span><span>apt</span></header>
+<pre><span class="cue">$ </span>curl -fsSL https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/Release.key \
+    | gpg --dearmor | sudo tee /usr/share/keyrings/home-aaxis0em-ausha.gpg >/dev/null
+<span class="cue">$ </span>echo 'deb [signed-by=/usr/share/keyrings/home-aaxis0em-ausha.gpg] http://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/ /' \
+    | sudo tee /etc/apt/sources.list.d/home:aaxis0em:ausha.list
+<span class="cue">$ </span>sudo apt update
+<span class="cue">$ </span>sudo apt install ausha</pre>
+          </div>
+          <p>On Ubuntu 26.10 use <code>xUbuntu_26.10</code>. On Debian Testing use <code>Debian_Testing</code>. Ubuntu 24.04, Debian 13 and Mint install the downloaded <code>.deb</code>:</p>
           <div class="term">
             <header><span>computer</span><span>.deb</span></header>
 <pre><span class="cue">$ </span>sudo apt install ./ausha_0.1.6_amd64.deb</pre>
@@ -789,6 +803,13 @@ footer nav a:hover { color: var(--paper); }
         <span class="n">02</span>
         <h3>On Fedora, RHEL or openSUSE</h3>
         <div class="detail">
+          <p>Fedora 44, from the repository:</p>
+          <div class="term">
+            <header><span>computer</span><span>dnf</span></header>
+<pre><span class="cue">$ </span>sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/Fedora_44/home:aaxis0em:ausha.repo
+<span class="cue">$ </span>sudo dnf install ausha</pre>
+          </div>
+          <p>On Fedora 45 use <code>Fedora_45</code>. RHEL and openSUSE install the downloaded <code>.rpm</code>:</p>
           <div class="term">
             <header><span>computer</span><span>.rpm</span></header>
 <pre><span class="cue">$ </span>sudo dnf install ./ausha-0.1.6-1.x86_64.rpm</pre>

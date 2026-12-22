@@ -47,17 +47,47 @@ your call app as an input device named **Ausha (phone microphone)**.
 
 # Install
 
-Linux packages and the Android app are published. There is not yet an apt
-repository, a dnf repository, or an AUR package, so a Debian, Fedora or Arch
-machine does not get Ausha from `apt install ausha`, `dnf install ausha` or
-`paru -S ausha`. Download the file for your distribution from the
-[releases page](https://github.com/aaxis-em/ausha/releases), then install that
-file. Updates are the same: download the new release and install it again.
+Linux packages and the Android app are published. Ubuntu 26.04, Ubuntu 26.10,
+Debian Testing, Fedora 44 and Fedora 45 can install Ausha from the
+[Open Build Service repositories](https://build.opensuse.org/project/show/home:aaxis0em:ausha).
+Ubuntu 24.04, Debian 13, Mint, RHEL, openSUSE and Arch still install a
+downloaded file from the
+[releases page](https://github.com/aaxis-em/ausha/releases). There is not yet
+an AUR package, so Arch does not get Ausha from `paru -S ausha`.
 
-The commands below use **0.1.6**. If a newer release is on the page, use those
-filenames instead.
+The download commands below use **0.1.6**. If a newer release is on the page,
+use those filenames instead.
 
 ## On the computer
+
+### From the repositories
+
+Ubuntu 26.04:
+
+```bash
+curl -fsSL https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/Release.key \
+  | gpg --dearmor | sudo tee /usr/share/keyrings/home-aaxis0em-ausha.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/home-aaxis0em-ausha.gpg] http://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/ /' \
+  | sudo tee /etc/apt/sources.list.d/home:aaxis0em:ausha.list
+sudo apt update
+sudo apt install ausha
+```
+
+On Ubuntu 26.10, use `xUbuntu_26.10` in those URLs. On Debian Testing, use
+`Debian_Testing`.
+
+Fedora 44:
+
+```bash
+sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/Fedora_44/home:aaxis0em:ausha.repo
+sudo dnf install ausha
+```
+
+On Fedora 45, use `Fedora_45` in that URL. After the repository is enabled,
+updates are `sudo apt update && sudo apt install ausha` or
+`sudo dnf upgrade ausha`.
+
+### From a downloaded file
 
 Debian, Ubuntu or Mint:
 
