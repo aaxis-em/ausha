@@ -14,7 +14,16 @@ endif
 %:
 	dh $@
 
+# Vendored crates checksum every file. Refreshing config.guess or running
+# autoreconf would rewrite files under vendor/ and fail the offline build.
+override_dh_update_autotools_config:
+override_dh_autoreconf:
+
 override_dh_auto_configure:
+	# Distro builders compile with their own rustc. The pin in
+	# rust-toolchain.toml is for the Android release, and rustup would
+	# try to download that toolchain on a machine with no network.
+	rm -f rust-toolchain.toml
 ifneq ($(wildcard vendor),)
 	mkdir -p .cargo
 	printf '%s\n' \
@@ -52,8 +61,13 @@ override_dh_auto_install:
 	fi
 
 override_dh_installsystemduser:
-	dh_installsystemduser --no-enable --no-start
+	dh_installsystemduser --no-enable
 
 override_dh_auto_clean:
 	rm -rf target debian/cargo-home
 	dh_auto_clean
+
+# dh_clean deletes *.orig. cargo vendor records Cargo.toml.orig in each
+# crate checksum, so the offline build fails if those files disappear.
+override_dh_clean:
+	dh_clean -XCargo.toml.orig

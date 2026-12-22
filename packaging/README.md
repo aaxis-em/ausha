@@ -21,6 +21,7 @@ desktop receiver. Everything here builds both into one package.
 | `copyright` | Debian's machine-readable copyright file, required by policy. |
 | `ausha.spec` | RPM spec. Installs the tree `package.sh` stages; it does not compile. |
 | `ausha-copr.spec` | RPM spec for COPR. Builds from the GitHub tag with cargo. |
+| `obs/ausha.spec` | RPM spec for OBS. Builds the vendored tarball offline. |
 | `debian/` | Debian source-package metadata for a PPA or OBS upload. |
 | `install.sh` | Shipped inside the tarball, for people with no package manager route. |
 | `aur/PKGBUILD` | Arch. Builds from the release tag, unlike the others. |

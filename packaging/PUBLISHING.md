@@ -1,8 +1,9 @@
 # Publishing Ausha to distro repositories
 
-This is the maintainer path for AUR, Fedora COPR, and a Debian/Ubuntu apt
-repository. Nothing here is live yet. Do not treat a GitHub `.deb` or `.rpm`
-download as a distro repository.
+This is the maintainer path for AUR, Fedora COPR, and the Open Build
+Service repositories. AUR and COPR are still unpublished. OBS is live at
+`home:aaxis0em:ausha`. Do not treat a GitHub `.deb` or `.rpm` download as
+a distro repository.
 
 Official Debian and Fedora archives are out of scope. Those need a sponsor,
 a full licence review of every crate, and a packaging style this tree does
@@ -149,19 +150,26 @@ repositories for Debian and Ubuntu.
 **Alternative: Launchpad PPA.** Ubuntu only. Same source package, different
 upload target.
 
-There is no working apt repository in this tree. The files under
-`packaging/debian/` are the source-package metadata. Debian tools expect
-that directory to be named `debian/` at the root of the unpacked source.
+The live apt and dnf repositories are on OBS:
+
+- Project: <https://build.opensuse.org/project/show/home:aaxis0em:ausha>
+- Ubuntu 26.04, Ubuntu 26.10, Debian Testing
+- Fedora 44 and Fedora 45, x86_64 and aarch64
+
+The files under `packaging/debian/` are the source-package metadata.
+Debian tools expect that directory to be named `debian/` at the root of
+the unpacked source. `packaging/obs/ausha.spec` is the RPM recipe OBS
+builds; it expects a vendored tarball and stays offline.
 
 Launchpad and OBS compile with no network. Vendor the crates into the orig
-tarball. Ubuntu 24.04's default `rustc` is 1.75 and cannot compile edition
-2024; target Debian 13, Ubuntu 25.10 or Ubuntu 26.04, or depend on a
-versioned `rustc-1.85` (or newer) package.
+tarball. Ausha uses let-chains and `is_multiple_of`, so the builder needs
+`rustc` 1.88 or newer. Ubuntu 24.04 (`rustc` 1.75) and Debian 13
+(`rustc` 1.85) cannot compile this tree.
 
 ### Prerequisites
 
 - `sudo apt install debhelper cargo rustc cmake devscripts dput-ng`
-- `rustc` and `cargo` 1.85 or newer
+- `rustc` and `cargo` 1.88 or newer
 - For OBS: an account at <https://build.opensuse.org/> and `osc`
 - For a PPA: a Launchpad account, a GPG key uploaded to Launchpad, and
   `dput`
@@ -171,7 +179,7 @@ versioned `rustc-1.85` (or newer) package.
 From a checkout of this repository, with the matching GitHub tag:
 
 ```bash
-version=0.1.5
+version=0.1.6
 workdir=$(mktemp -d)
 curl -fsSL -o "$workdir/ausha_${version}.orig.tar.gz" \
   "https://github.com/aaxis-em/ausha/archive/refs/tags/v${version}.tar.gz"
@@ -195,34 +203,52 @@ dch -v "${version}-1" --distribution resolute \
 debuild -S -sa
 ```
 
-Use `resolute` (Ubuntu 26.04), `questing` (Ubuntu 25.10) or `trixie`
-(Debian 13) as the changelog distribution for the upload you are making.
-The `v0.1.5` GitHub tag does not contain `packaging/debian/`, which is why
-the recipe copies it in. A later tag that already has `debian/` at the
-root can skip the copy.
+Use `resolute` (Ubuntu 26.04) or `forky` (Debian Testing) as the changelog
+distribution for the upload you are making. Keep `rust-toolchain.toml` in
+the orig tarball; the Debian rules and the OBS spec remove it at build
+time so the distro compiler is used. Copy `packaging/debian/` in unless
+the unpacked tree already has `debian/` at the root.
 
 `debuild -S` writes `ausha_${version}-1.dsc` and the related files next to
 the orig tarball.
 
 ### Publish to OBS (primary)
 
-Create `home:YOUR_OBS_USER/ausha` in the OBS web UI if it does not exist.
-Add Debian 13 and Ubuntu 26.04 (or whichever series you built for) as
-repositories, each with the Debian package format. Then upload the source
-package:
+The project is `home:aaxis0em:ausha`. Upload the Debian source package,
+the vendored tarball, and `packaging/obs/ausha.spec`:
 
 ```bash
-osc checkout home:YOUR_OBS_USER/ausha
-cd home:YOUR_OBS_USER/ausha
+osc checkout home:aaxis0em:ausha ausha
+cd home:aaxis0em:ausha/ausha
 cp /path/to/ausha_${version}-1.dsc \
    /path/to/ausha_${version}.orig.tar.gz \
-   /path/to/ausha_${version}-1.debian.tar.xz .
+   /path/to/ausha_${version}-1.debian.tar.xz \
+   /path/to/ausha-${version}.tar.gz \
+   /path/to/ausha/packaging/obs/ausha.spec .
 osc addremove
 osc commit -m "ausha ${version}"
 ```
 
-After the build succeeds, OBS gives an apt repository URL and a project
-key. Users add those; they do not exist until the project does.
+`ausha-${version}.tar.gz` is the same vendored archive as the orig
+tarball, named for the RPM spec.
+
+Users install from the published repositories:
+
+```bash
+# Ubuntu 26.04. Use xUbuntu_26.10 or Debian_Testing for those series.
+curl -fsSL https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/Release.key \
+  | gpg --dearmor | sudo tee /usr/share/keyrings/home-aaxis0em-ausha.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/home-aaxis0em-ausha.gpg] http://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/ /' \
+  | sudo tee /etc/apt/sources.list.d/home:aaxis0em:ausha.list
+sudo apt update
+sudo apt install ausha
+```
+
+```bash
+# Fedora 44. Use Fedora_45 on that release.
+sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/Fedora_44/home:aaxis0em:ausha.repo
+sudo dnf install ausha
+```
 
 ### Publish to a Launchpad PPA (alternative)
 
