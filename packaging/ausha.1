@@ -4,6 +4,10 @@ ausha \- stream desktop audio to receivers on the local network
 .SH SYNOPSIS
 .B ausha
 .RI [ options ]
+.br
+.B ausha mute
+.br
+.B ausha unmute
 .SH DESCRIPTION
 .B ausha
 captures whatever this machine is already playing and sends it as Opus audio in
@@ -21,8 +25,18 @@ With
 .B \-\-uplink
 the traffic also runs the other way: one receiver's microphone is published on
 this machine as a capture device named
-.BR ausha ,
+.B ausha_in
+(shown as
+.BR "Ausha (phone microphone)" ),
 so a call taken here can be spoken into from the phone.
+.SH COMMANDS
+.TP
+.B mute
+Silence the phone microphone on a sender that is already running. The capture
+device stays present and produces silence.
+.TP
+.B unmute
+Restore that microphone.
 .SH OPTIONS
 .TP
 .BI \-\-control\-port " port"
@@ -67,8 +81,20 @@ cannot.
 .TP
 .B \-\-uplink
 Accept a receiver's microphone and publish it as a capture device named
-.BR ausha .
+.BR ausha_in ,
+shown as
+.BR "Ausha (phone microphone)" .
 One receiver at a time. Linux only.
+.TP
+.B \-\-virtual\-sink
+Create an output named
+.B ausha_out
+(shown as
+.BR "Ausha (phone speaker)" ),
+make it the default and stream it, so audio is heard only on receivers.
+Removed, and the old default put back, when the sender stops. Linux only.
+Cannot be combined with
+.BR \-\-capture .
 .TP
 .BI \-\-uplink\-port " port"
 UDP port the microphone arrives on. Default 6998.
@@ -112,7 +138,7 @@ ausha \-\-uplink
 .RE
 .PP
 Then choose
-.B ausha
+.B "Ausha (phone microphone)"
 as the microphone in the call application.
 .PP
 Reuse one token so receivers do not have to re-pair on every restart, and

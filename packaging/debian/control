@@ -1,0 +1,38 @@
+Source: ausha
+Section: sound
+Priority: optional
+Maintainer: Aaxis-em <aashishadhikari693@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cargo (>= 1.85),
+ rustc (>= 1.85),
+ cmake,
+ gcc,
+ libc6-dev,
+ pkg-config,
+Standards-Version: 4.7.0
+Homepage: https://aaxis-em.github.io/ausha/
+Vcs-Browser: https://github.com/aaxis-em/ausha
+Vcs-Git: https://github.com/aaxis-em/ausha.git
+Rules-Requires-Root: no
+
+Package: ausha
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ ffmpeg,
+ pulseaudio-utils,
+ iproute2,
+Suggests: alsa-utils
+Description: Stream desktop audio to receivers on the local network
+ Ausha captures whatever this computer is already playing and streams it as
+ Opus audio in RTP to receivers on the same network: the Ausha Android app, or
+ ausha-recv on another computer.
+ .
+ Call mode runs the traffic the other way as well, publishing a receiver's
+ microphone here as a capture device named ausha_in, so a call taken on this
+ machine can be spoken into from a phone.
+ .
+ This package contains both the sender (ausha) and the desktop receiver
+ (ausha-recv).

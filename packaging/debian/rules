@@ -1,0 +1,59 @@
+#!/usr/bin/make -f
+
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+export CARGO_TARGET_DIR = $(CURDIR)/target
+
+VERSION := $(shell sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml)
+
+# Launchpad and OBS build with no network. cargo vendor, run while preparing
+# the orig tarball, leaves a vendor/ directory that makes --offline work.
+ifneq ($(wildcard vendor),)
+CARGO_OFFLINE := --offline
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+ifneq ($(wildcard vendor),)
+	mkdir -p .cargo
+	printf '%s\n' \
+		'[source.crates-io]' \
+		'replace-with = "vendored-sources"' \
+		'' \
+		'[source.vendored-sources]' \
+		'directory = "vendor"' \
+		> .cargo/config.toml
+endif
+
+override_dh_auto_build:
+	cargo build --release --locked $(CARGO_OFFLINE) -p player -p ausha-receiver
+
+override_dh_auto_test:
+	cargo test --release --locked $(CARGO_OFFLINE) -p ausha-core -p ausha-client -p player
+
+override_dh_auto_install:
+	install -Dm755 target/release/ausha debian/ausha/usr/bin/ausha
+	install -Dm755 target/release/ausha-recv debian/ausha/usr/bin/ausha-recv
+	install -d debian/ausha/usr/share/man/man1
+	for page in ausha ausha-recv; do \
+		sed "s/@VERSION@/$(VERSION)/" packaging/$$page.1 \
+			> debian/ausha/usr/share/man/man1/$$page.1; \
+	done
+	install -Dm644 assets/ausha-icon.png \
+		debian/ausha/usr/share/icons/hicolor/512x512/apps/ausha.png
+	if [ -f packaging/ausha.service ]; then \
+		install -Dm644 packaging/ausha.service \
+			debian/ausha/usr/lib/systemd/user/ausha.service; \
+	fi
+	if [ -f packaging/ausha.desktop ]; then \
+		install -Dm644 packaging/ausha.desktop \
+			debian/ausha/usr/share/applications/ausha.desktop; \
+	fi
+
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable --no-start
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo-home
+	dh_auto_clean

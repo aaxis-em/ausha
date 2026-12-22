@@ -3,7 +3,7 @@
   <id>io.github.aaxis_em.ausha</id>
   <launchable type="desktop-id">io.github.aaxis_em.ausha.desktop</launchable>
   <name>Ausha</name>
-  <summary>Stream desktop audio to receivers on the local network</summary>
+  <summary>Phone as headset for Linux</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="io.github.aaxis_em">
@@ -18,7 +18,7 @@
     </p>
     <p>
       Call mode runs the traffic the other way as well, publishing a receiver's
-      microphone here as a capture device named ausha, so a call taken on this
+      microphone here as a capture device named ausha_in, so a call taken on this
       machine can be spoken into from a phone.
     </p>
     <p>

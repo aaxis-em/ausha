@@ -29,7 +29,7 @@ audio in RTP to receivers on the same network: the Ausha Android app, or
 ausha-recv on another computer.
 
 Call mode runs the traffic the other way as well, publishing a receiver's
-microphone here as a capture device named ausha, so a call taken on this machine
+microphone here as a capture device named ausha_in, so a call taken on this machine
 can be spoken into from a phone.
 
 This package contains both the sender (ausha) and the desktop receiver

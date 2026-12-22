@@ -20,9 +20,15 @@ desktop receiver. Everything here builds both into one package.
 | `ausha.1`, `ausha-recv.1` | Man pages. The only user documentation the packages install. |
 | `copyright` | Debian's machine-readable copyright file, required by policy. |
 | `ausha.spec` | RPM spec. Installs the tree `package.sh` stages; it does not compile. |
+| `ausha-copr.spec` | RPM spec for COPR. Builds from the GitHub tag with cargo. |
+| `debian/` | Debian source-package metadata for a PPA or OBS upload. |
 | `install.sh` | Shipped inside the tarball, for people with no package manager route. |
 | `aur/PKGBUILD` | Arch. Builds from the release tag, unlike the others. |
+| `aur/.SRCINFO` | AUR metadata generated from the PKGBUILD. |
+| `ausha.service` | systemd user unit that runs `ausha --no-qr`. |
+| `ausha.desktop` | Starts the sender CLI in a terminal. There is no GUI. |
 | `appimage/AppRun` | AppImage entry point. Dispatches to one binary or the other. |
+| `PUBLISHING.md` | How to publish to AUR, COPR, and a Debian/Ubuntu repository. |
 
 ## Why glibc for the packages and musl for the rest
 
@@ -71,14 +77,17 @@ says so when they are missing.
 
 The version lives in `[workspace.package]` in the root `Cargo.toml`, and
 `package.sh` reads it from there — every artifact name and the man pages'
-`.TH` line follow. Four other files carry it independently and have to be
-bumped by hand:
+`.TH` line follow. Other files carry it independently and have to be bumped
+by hand:
 
 | File | What to change |
 |---|---|
 | `Cargo.toml` | `[workspace.package] version` — everything Linux follows this |
-| `packaging/aur/PKGBUILD` | `pkgver`, and reset `pkgrel=1` |
+| `packaging/aur/PKGBUILD` | `pkgver`, reset `pkgrel=1`, refresh the checksum |
+| `packaging/aur/.SRCINFO` | regenerate with `makepkg --printsrcinfo` |
 | `packaging/ausha.spec` | a new `%changelog` entry |
+| `packaging/ausha-copr.spec` | `Version` and a new `%changelog` entry |
+| `packaging/debian/changelog` | a new version entry |
 | `packaging/appimage/*.appdata.xml` | a new `<release>` entry |
 | `android/app/build.gradle.kts` | `versionCode` and `versionName`, if the app changed |
 
@@ -88,7 +97,7 @@ actually changed; `fdroid/README.md` covers the rest of that side.
 Then tag and let CI build it:
 
 ```bash
-git tag -s v0.1.0 && git push --tags
+git tag -s v0.1.5 && git push --tags
 ```
 
 `.github/workflows/release.yml` refuses a tag that does not match the workspace
@@ -101,13 +110,38 @@ timestamps come from the commit date, so two builds of one commit are identical.
 `dist/` is what goes on a GitHub release. Attach all four artifacts plus
 `SHA256SUMS`.
 
-- **Debian/Ubuntu and Fedora**: the `.deb` and `.rpm` are direct downloads. A
-  proper apt or dnf repository is a separate job and is not set up.
-- **Arch**: `aur/PKGBUILD` goes in the AUR git repository for `ausha`, not here.
-  Run `updpkgsums` to replace the `SKIP` checksum once the tag exists, then
-  `makepkg --printsrcinfo > .SRCINFO`, which the AUR requires alongside it.
-- **Android**: see [../fdroid/README.md](../fdroid/README.md). F-Droid builds
-  from the tag itself and takes no artifact from `dist/`.
+- **Debian/Ubuntu and Fedora**: the `.deb` and `.rpm` on the GitHub release
+  are the install route. Distro repositories are not live yet; the steps to
+  publish them are in [PUBLISHING.md](PUBLISHING.md). Until then, users
+  install the downloaded file and repeat that for each update.
+- **Arch**: `aur/PKGBUILD` is in this tree, but the AUR package is not
+  published. Until it is, Arch users take the static tarball or the AppImage.
+  When publishing, put the PKGBUILD in the AUR git repository for `ausha`,
+  refresh the checksum with `updpkgsums`, then
+  `makepkg --printsrcinfo > .SRCINFO`.
+- **Android**: the app is on
+  [F-Droid](https://f-droid.org/packages/com.ausha.receiver/). See
+  [../fdroid/README.md](../fdroid/README.md). F-Droid builds from the tag
+  itself and takes no artifact from `dist/`.
+
+## systemd user unit
+
+The sender can run as a user service. It needs the user PulseAudio or
+PipeWire session, so it is not a system unit.
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now ausha.service
+journalctl --user -u ausha.service -f
+```
+
+The unit runs `ausha --no-qr`. Read the pairing token from the journal. For
+call mode, override `ExecStart` to `ausha --uplink --no-qr`. The desktop file
+starts the same CLI in a terminal.
+
+The `v0.1.5` tag does not contain the unit or the desktop file. Until a later
+tag does, copy them from this directory as [PUBLISHING.md](PUBLISHING.md)
+describes.
 
 ## Flatpak
 

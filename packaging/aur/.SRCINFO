@@ -1,0 +1,20 @@
+pkgbase = ausha
+	pkgdesc = Stream desktop audio to receivers on the local network, and use a phone as the microphone
+	pkgver = 0.1.5
+	pkgrel = 1
+	url = https://github.com/aaxis-em/ausha
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = cmake
+	depends = gcc-libs
+	depends = glibc
+	depends = ffmpeg
+	depends = libpulse
+	depends = iproute2
+	optdepends = alsa-utils: aplay output for ausha-recv
+	source = ausha-0.1.5.tar.gz::https://github.com/aaxis-em/ausha/archive/refs/tags/v0.1.5.tar.gz
+	sha256sums = c65bd3ea2e6dbe19b6d417351b45a00d4dc3220e89d8ad9d9ab588c6989531c0
+
+pkgname = ausha
