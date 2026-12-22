@@ -1,6 +1,7 @@
 mod advertise;
 mod capture;
 mod cli;
+mod commands;
 mod control;
 mod ids;
 mod pactl;
@@ -25,14 +26,25 @@ use ausha_core::protocol::{Encryption, StreamParams};
 use registry::Registry;
 
 fn main() {
-    let cli = match cli::parse() {
-        Ok(cli) => cli,
+    match cli::parse() {
+        Ok(cli::Invocation::Mute) => finish_command(commands::send("mute")),
+        Ok(cli::Invocation::Unmute) => finish_command(commands::send("unmute")),
+        Ok(cli::Invocation::Run(cli)) => run_sender(cli),
         Err(e) => {
             eprintln!("error: {e}\n\n{}", cli::USAGE);
             std::process::exit(2);
         }
-    };
+    }
+}
 
+fn finish_command(result: io::Result<()>) {
+    if let Err(e) = result {
+        eprintln!("error: {e}");
+        std::process::exit(1);
+    }
+}
+
+fn run_sender(cli: cli::Cli) {
     shutdown::listen();
     let result = run(cli);
     // The uplink's PulseAudio module, the virtual sink and the speakers' mute
@@ -41,6 +53,7 @@ fn main() {
     pipesource::unload_all();
     virtualsink::remove();
     speakers::restore();
+    commands::remove_socket();
 
     if let Err(e) = result {
         eprintln!("error: {e}");
@@ -115,7 +128,13 @@ fn run(cli: cli::Cli) -> io::Result<()> {
         uplink: microphone,
         speakers,
     });
-    thread::spawn(move || control::serve(control, server));
+    thread::spawn({
+        let server = server.clone();
+        move || control::serve(control, server)
+    });
+    if let Err(e) = commands::listen(server) {
+        eprintln!("commands: mute and unmute will not work ({e})");
+    }
     thread::spawn({
         let media = media.clone();
         let registry = registry.clone();

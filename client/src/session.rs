@@ -2,6 +2,7 @@
 
 use std::io::{self, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream, UdpSocket};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use ausha_core::config;
@@ -14,7 +15,7 @@ const POLL_TIMEOUT: Duration = Duration::from_millis(500);
 
 pub struct Session {
     reader: LineReader<TcpStream>,
-    stream: TcpStream,
+    writer: Arc<Mutex<TcpStream>>,
     pub params: StreamParams,
     pub uplink: Option<UplinkParams>,
     pub encryption: Option<Encryption>,
@@ -36,15 +37,14 @@ pub fn connect(
     let mut reader = LineReader::new(control.try_clone()?);
     let mut stream = control;
 
-    send(
-        &mut stream,
-        &ClientMessage::Hello {
-            ver: config::PROTOCOL_VERSION,
-            name: name.to_string(),
-            token: token.to_string(),
-            uplink: want_uplink,
-        },
-    )?;
+    let mut hello = serde_json::to_vec(&ClientMessage::Hello {
+        ver: config::PROTOCOL_VERSION,
+        name: name.to_string(),
+        token: token.to_string(),
+        uplink: want_uplink,
+    })?;
+    hello.push(b'\n');
+    stream.write_all(&hello)?;
 
     let (session, media_port, params, uplink, encryption) = match expect(&mut reader)? {
         ServerMessage::Accept {
@@ -77,7 +77,7 @@ pub fn connect(
 
     Ok(Session {
         reader,
-        stream,
+        writer: Arc::new(Mutex::new(stream)),
         params,
         uplink,
         encryption,
@@ -87,6 +87,12 @@ pub fn connect(
 }
 
 impl Session {
+    /// A second handle on the control channel, so mute can be sent from the
+    /// UI thread while this session is answering pings.
+    pub fn writer(&self) -> Arc<Mutex<TcpStream>> {
+        self.writer.clone()
+    }
+
     /// Handles one control message, or returns after the read timeout. Returns
     /// false once the server closes the connection.
     pub fn poll(&mut self) -> io::Result<bool> {
@@ -95,7 +101,7 @@ impl Session {
                 let received_us = now_us();
                 if let Ok(ServerMessage::Ping { ts }) = serde_json::from_str(&line) {
                     self.observe_offset(ts, received_us);
-                    send(&mut self.stream, &ClientMessage::Pong { ts })?;
+                    send(&self.writer, &ClientMessage::Pong { ts })?;
                 }
                 Ok(true)
             }
@@ -106,7 +112,7 @@ impl Session {
 
     pub fn report(&mut self, loss: f32, jitter_ms: u32, buffer_ms: u32) -> io::Result<()> {
         send(
-            &mut self.stream,
+            &self.writer,
             &ClientMessage::Stats {
                 loss,
                 jitter_ms,
@@ -116,7 +122,7 @@ impl Session {
     }
 
     pub fn say_goodbye(&mut self) {
-        let _ = send(&mut self.stream, &ClientMessage::Bye);
+        let _ = send(&self.writer, &ClientMessage::Bye);
     }
 
     /// One-way offset assuming a symmetric path. Not used for playback yet;
@@ -142,10 +148,13 @@ fn expect(reader: &mut LineReader<TcpStream>) -> io::Result<ServerMessage> {
     Err(io::Error::new(io::ErrorKind::TimedOut, "no reply"))
 }
 
-fn send(stream: &mut TcpStream, message: &ClientMessage) -> io::Result<()> {
+pub fn send(writer: &Mutex<TcpStream>, message: &ClientMessage) -> io::Result<()> {
     let mut line = serde_json::to_vec(message)?;
     line.push(b'\n');
-    stream.write_all(&line)
+    writer
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .write_all(&line)
 }
 
 fn now_us() -> u64 {

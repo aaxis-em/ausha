@@ -45,6 +45,7 @@ class AudioEngine(
 
     @Volatile private var handle: Long = 0
     @Volatile private var capture: Microphone? = null
+    private val muted = AtomicBoolean(false)
     @Volatile var stats: Stats = Stats(); private set
     @Volatile var failure: String? = null; private set
 
@@ -58,6 +59,7 @@ class AudioEngine(
         simulateLoss: Int = 0,
     ) {
         if (running.getAndSet(true)) return
+        muted.set(false)
         failure = null
         onState(State.Connecting)
         thread = Thread(
@@ -70,9 +72,23 @@ class AudioEngine(
         running.set(false)
         thread?.join(2000)
         thread = null
+        muted.set(false)
     }
 
     val isRunning: Boolean get() = running.get()
+
+    val isMuted: Boolean get() = muted.get()
+
+    /**
+     * Stops sending the room. Capture keeps running so the device clock stays
+     * paced; the frames that go out are silence, and the sender is told so it
+     * can match the desktop indicator.
+     */
+    fun setMuted(on: Boolean) {
+        muted.set(on)
+        val current = handle
+        if (current != 0L) Native.nativeSetMuted(current, if (on) 1 else 0)
+    }
 
     private fun run(
         host: String,
@@ -187,6 +203,7 @@ class AudioEngine(
             // way the blocking write paces playback against the output clock.
             while (running.get()) {
                 if (microphone.read(frame) != frameSamples) continue
+                if (muted.get()) frame.fill(0f)
                 Native.nativeUplinkSend(handle, frame)
             }
         } catch (e: Throwable) {

@@ -47,10 +47,29 @@ impl Default for Cli {
     }
 }
 
+/// What this invocation of `ausha` should do.
+pub enum Invocation {
+    Run(Cli),
+    Mute,
+    Unmute,
+}
+
 pub const USAGE: &str = "\
 ausha - stream desktop audio to receivers on the local network
 
 Usage: ausha [options]
+       ausha mute
+       ausha unmute
+
+Commands:
+  mute                    Mute the phone microphone on a sender that is
+                          already running. The capture device stays present
+                          and produces silence
+  unmute                  Unmute that microphone
+
+  GNOME and KDE can bind the microphone-mute key to these commands, for
+  example a custom shortcut for XF86AudioMicMute that runs `ausha mute`.
+  Ausha does not grab keys itself.
 
 Options:
   --control-port <port>   TCP control channel port (default 6996)
@@ -85,9 +104,33 @@ Options:
   -h, --help              Show this message
 ";
 
-pub fn parse() -> Result<Cli, String> {
+pub fn parse() -> Result<Invocation, String> {
+    parse_from(std::env::args().skip(1))
+}
+
+pub fn parse_from<I, S>(args: I) -> Result<Invocation, String>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    let collected: Vec<String> = args
+        .into_iter()
+        .map(|arg| arg.as_ref().to_string())
+        .collect();
+    match collected.first().map(String::as_str) {
+        Some("mute") => {
+            reject_extra("mute", collected.into_iter().skip(1))?;
+            return Ok(Invocation::Mute);
+        }
+        Some("unmute") => {
+            reject_extra("unmute", collected.into_iter().skip(1))?;
+            return Ok(Invocation::Unmute);
+        }
+        _ => {}
+    }
+
     let mut cli = Cli::default();
-    let mut args = std::env::args().skip(1);
+    let mut args = collected.into_iter();
 
     while let Some(flag) = args.next() {
         let mut value = || {
@@ -125,7 +168,14 @@ pub fn parse() -> Result<Cli, String> {
     if cli.virtual_sink && cli.capture.is_some() {
         return Err("--virtual-sink and --capture both choose what to stream".to_string());
     }
-    Ok(cli)
+    Ok(Invocation::Run(cli))
+}
+
+fn reject_extra(command: &str, mut args: impl Iterator<Item = String>) -> Result<(), String> {
+    match args.next() {
+        Some(extra) => Err(format!("{command} takes no arguments, got {extra:?}")),
+        None => Ok(()),
+    }
 }
 
 fn parse_with<T: std::str::FromStr>(flag: &str, value: &str) -> Result<T, String> {
@@ -140,4 +190,35 @@ fn hostname() -> String {
         .ok()
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| "ausha".to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mute_and_unmute_are_commands_for_a_running_sender() {
+        assert!(matches!(parse_from(["mute"]).unwrap(), Invocation::Mute));
+        assert!(matches!(
+            parse_from(["unmute"]).unwrap(),
+            Invocation::Unmute
+        ));
+    }
+
+    #[test]
+    fn mute_rejects_extra_arguments() {
+        assert!(parse_from(["mute", "now"]).is_err());
+    }
+
+    #[test]
+    fn uplink_stays_off_unless_asked() {
+        match parse_from(Vec::<String>::new()).unwrap() {
+            Invocation::Run(cli) => assert!(!cli.uplink),
+            _ => panic!("expected a sender run"),
+        }
+        match parse_from(["--uplink"]).unwrap() {
+            Invocation::Run(cli) => assert!(cli.uplink),
+            _ => panic!("expected a sender run"),
+        }
+    }
 }

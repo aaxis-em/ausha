@@ -116,7 +116,7 @@ fn run_session(
 ) -> io::Result<()> {
     // Held for the life of the session: dropping it stops the thread and takes
     // the microphone back out of the desktop's device list.
-    let (uplink, _microphone) = match open_uplink(server, id, name, wants_uplink) {
+    let (uplink, microphone) = match open_uplink(server, id, name, wants_uplink) {
         Ok(opened) => opened,
         Err(e) => {
             eprintln!("uplink: {name} could not have the microphone: {e}");
@@ -149,8 +149,18 @@ fn run_session(
             Incoming::Line(line) if line.is_empty() => {}
             Incoming::Line(line) => {
                 last_seen = Instant::now();
-                if matches!(decode(&line)?, ClientMessage::Bye) {
-                    return Ok(());
+                match decode(&line) {
+                    Ok(ClientMessage::Bye) => return Ok(()),
+                    Ok(ClientMessage::Mute { on }) => {
+                        if microphone.is_some()
+                            && let Some(listener) = server.uplink.as_ref()
+                        {
+                            listener.set_session_muted(on);
+                        }
+                    }
+                    Ok(ClientMessage::Unknown) => {}
+                    Ok(_) => {}
+                    Err(e) => eprintln!("control: ignoring unreadable message from {name}: {e}"),
                 }
             }
             Incoming::Idle => {}

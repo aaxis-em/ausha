@@ -88,6 +88,7 @@ class PlaybackService : Service(), Transport.Controls {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         scope.launch { Playback.state.collect(::onEngineState) }
+        scope.launch { Playback.muted.collect { onEngineState(Playback.state.value) } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -214,6 +215,7 @@ class PlaybackService : Service(), Transport.Controls {
     }
 
     private fun stopPlayback() {
+        Playback.setMuted(false)
         Playback.engine.stop()
         proximityLock.release()
         restoreCallVolume()
@@ -350,8 +352,10 @@ class PlaybackService : Service(), Transport.Controls {
     private fun describe(state: AudioEngine.State): String {
         val host = target?.host ?: return "Not connected"
         return when (state) {
-            AudioEngine.State.Playing -> when (target?.callMode) {
-                true -> "Call mode with $host"
+            AudioEngine.State.Playing -> when {
+                target?.callMode == true && Playback.engine.isMuted ->
+                    "Call mode with $host (muted)"
+                target?.callMode == true -> "Call mode with $host"
                 else -> "Streaming from $host"
             }
             AudioEngine.State.Connecting -> "Connecting to $host…"
@@ -521,8 +525,15 @@ class PlaybackService : Service(), Transport.Controls {
 /** One engine for the process, shared by the service and the UI. */
 object Playback {
     private val current = MutableStateFlow(AudioEngine.State.Idle)
+    private val mutedState = MutableStateFlow(false)
 
     val state: StateFlow<AudioEngine.State> = current
+    val muted: StateFlow<Boolean> = mutedState
 
     val engine = AudioEngine { current.value = it }
+
+    fun setMuted(on: Boolean) {
+        engine.setMuted(on)
+        mutedState.value = on
+    }
 }

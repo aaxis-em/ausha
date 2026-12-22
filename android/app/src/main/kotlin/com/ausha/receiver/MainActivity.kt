@@ -64,6 +64,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
     var callMode by rememberSaveable { mutableStateOf(false) }
     var stats by remember { mutableStateOf(Stats()) }
     val state by Playback.state.collectAsState()
+    val muted by Playback.muted.collectAsState()
 
     val notifications = if (Build.VERSION.SDK_INT >= 33) {
         rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
@@ -162,7 +163,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
             Modifier.padding(padding).padding(16.dp).fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StatusCard(state, stats, Playback.engine.failure)
+            StatusCard(state, stats, Playback.engine.failure, muted && callMode)
 
             if (senders.isNotEmpty()) {
                 Text("Senders on this network", style = MaterialTheme.typography.titleSmall)
@@ -235,8 +236,10 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
             CallMode(
                 enabled = callMode,
                 granted = microphone.status.isGranted,
+                muted = muted,
                 onChange = { wanted ->
                     callMode = wanted
+                    if (!wanted) Playback.setMuted(false)
                     when {
                         wanted && !microphone.status.isGranted ->
                             microphone.launchPermissionRequest()
@@ -260,6 +263,13 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
 
                 OutlinedButton(onClick = { scanning = true }) { Text("Scan QR") }
             }
+
+            if (callMode && connected) {
+                OutlinedButton(
+                    onClick = { Playback.setMuted(!muted) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(if (muted) "Unmute" else "Mute") }
+            }
         }
     }
 }
@@ -270,7 +280,12 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
  * playback to cancel against, and that route trades fidelity for it.
  */
 @Composable
-private fun CallMode(enabled: Boolean, granted: Boolean, onChange: (Boolean) -> Unit) {
+private fun CallMode(
+    enabled: Boolean,
+    granted: Boolean,
+    muted: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(16.dp).fillMaxWidth(),
@@ -283,6 +298,8 @@ private fun CallMode(enabled: Boolean, granted: Boolean, onChange: (Boolean) -> 
                     when {
                         enabled && !granted ->
                             "Needs permission to use the microphone."
+                        enabled && muted ->
+                            "Microphone muted. The computer hears silence until you unmute."
                         enabled ->
                             "This phone is the microphone. Choose “Ausha (phone microphone)” as the input " +
                                 "in your call app. Sound quality drops while this is on."
@@ -299,14 +316,14 @@ private fun CallMode(enabled: Boolean, granted: Boolean, onChange: (Boolean) -> 
 }
 
 @Composable
-private fun StatusCard(state: AudioEngine.State, stats: Stats, failure: String?) {
+private fun StatusCard(state: AudioEngine.State, stats: Stats, failure: String?, muted: Boolean) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 when (state) {
                     AudioEngine.State.Idle -> "Not connected"
                     AudioEngine.State.Connecting -> "Connecting…"
-                    AudioEngine.State.Playing -> "Playing"
+                    AudioEngine.State.Playing -> if (muted) "Playing (muted)" else "Playing"
                     AudioEngine.State.Stopped -> "Stopped"
                     AudioEngine.State.Failed -> "Failed: ${failure ?: "unknown"}"
                 },

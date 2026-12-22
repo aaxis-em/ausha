@@ -35,9 +35,15 @@ const REPORT_INTERVAL: Duration = Duration::from_secs(5);
 /// microphone, which is what it is.
 pub struct Listener {
     port: u16,
+    source_name: String,
     stream: Shared,
     claims: AtomicU64,
     running: Arc<AtomicBool>,
+    /// Set by `ausha mute` / `ausha unmute` on this machine. Independent of
+    /// the phone's own mute, so either side can silence the microphone.
+    local_muted: Arc<AtomicBool>,
+    /// Set by the receiver that currently holds the microphone.
+    session_muted: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -45,6 +51,9 @@ pub struct Listener {
 /// taking the device away.
 pub struct Active {
     stream: Shared,
+    session_muted: Arc<AtomicBool>,
+    local_muted: Arc<AtomicBool>,
+    source_name: String,
     claim: u64,
 }
 
@@ -72,18 +81,25 @@ impl Listener {
         let pipe = PipeSource::open(source_name, config::SAMPLE_RATE, config::UPLINK_CHANNELS)?;
         let stream: Shared = Arc::new(Mutex::new(None));
         let running = Arc::new(AtomicBool::new(true));
+        let local_muted = Arc::new(AtomicBool::new(false));
+        let session_muted = Arc::new(AtomicBool::new(false));
         let thread = thread::spawn({
             let socket = socket.clone();
             let stream = stream.clone();
             let running = running.clone();
-            move || pump(socket, pipe, stream, running)
+            let local_muted = local_muted.clone();
+            let session_muted = session_muted.clone();
+            move || pump(socket, pipe, stream, local_muted, session_muted, running)
         });
 
         Ok(Self {
             port,
+            source_name: source_name.to_string(),
             stream,
             claims: AtomicU64::new(0),
             running,
+            local_muted,
+            session_muted,
             thread: Some(thread),
         })
     }
@@ -103,10 +119,43 @@ impl Listener {
             claim,
         };
         *lock(&self.stream) = Some(stream);
+        self.session_muted.store(false, Ordering::Relaxed);
+        if let Err(e) = apply_source_mute(&self.source_name, self.is_muted()) {
+            eprintln!("uplink: could not unmute {}: {e}", self.source_name);
+        }
         Ok(Active {
             stream: self.stream.clone(),
+            session_muted: self.session_muted.clone(),
+            local_muted: self.local_muted.clone(),
+            source_name: self.source_name.clone(),
             claim,
         })
+    }
+
+    /// Silences or restores the microphone from this machine, without waiting
+    /// for the phone. The capture device stays in the desktop's input list.
+    pub fn set_local_muted(&self, muted: bool) -> io::Result<()> {
+        self.local_muted.store(muted, Ordering::Relaxed);
+        apply_source_mute(&self.source_name, self.is_muted())?;
+        println!(
+            "uplink: microphone {}",
+            if muted { "muted" } else { "unmuted" }
+        );
+        Ok(())
+    }
+
+    /// The phone asked to mute or unmute. Combined with any local mute so a
+    /// desktop unmute cannot override a phone that is still muted.
+    pub fn set_session_muted(&self, muted: bool) {
+        self.session_muted.store(muted, Ordering::Relaxed);
+        if let Err(e) = apply_source_mute(&self.source_name, self.is_muted()) {
+            eprintln!("uplink: could not update microphone mute: {e}");
+        }
+        println!("uplink: phone {}", if muted { "muted" } else { "unmuted" });
+    }
+
+    fn is_muted(&self) -> bool {
+        self.local_muted.load(Ordering::Relaxed) || self.session_muted.load(Ordering::Relaxed)
     }
 }
 
@@ -127,6 +176,12 @@ impl Drop for Active {
         let mut stream = lock(&self.stream);
         if stream.as_ref().is_some_and(|live| live.claim == self.claim) {
             *stream = None;
+            drop(stream);
+            self.session_muted.store(false, Ordering::Relaxed);
+            let muted = self.local_muted.load(Ordering::Relaxed);
+            if let Err(e) = apply_source_mute(&self.source_name, muted) {
+                eprintln!("uplink: could not update microphone mute: {e}");
+            }
         }
     }
 }
@@ -136,7 +191,14 @@ impl Drop for Active {
 /// Nothing else paces this. The desktop receiver is paced by its audio device
 /// and the phone by `AudioTrack`, but a pipe accepts whatever it is given as
 /// fast as it is given, so the frame the pipe wants has to be metered out here.
-fn pump(socket: Arc<UdpSocket>, mut pipe: PipeSource, stream: Shared, running: Arc<AtomicBool>) {
+fn pump(
+    socket: Arc<UdpSocket>,
+    mut pipe: PipeSource,
+    stream: Shared,
+    local_muted: Arc<AtomicBool>,
+    session_muted: Arc<AtomicBool>,
+    running: Arc<AtomicBool>,
+) {
     let frame_len = (config::SAMPLE_RATE / 1000 * config::FRAME_MS) as usize
         * usize::from(config::UPLINK_CHANNELS);
     let mut buf = [0u8; config::MAX_DATAGRAM];
@@ -147,6 +209,8 @@ fn pump(socket: Arc<UdpSocket>, mut pipe: PipeSource, stream: Shared, running: A
 
     while running.load(Ordering::Relaxed) {
         if clock.due() {
+            let muted =
+                local_muted.load(Ordering::Relaxed) || session_muted.load(Ordering::Relaxed);
             let claimed = match lock(&stream).as_mut() {
                 Some(stream) => {
                     stream.pipeline.fill(&mut chunk, now_us());
@@ -159,6 +223,9 @@ fn pump(socket: Arc<UdpSocket>, mut pipe: PipeSource, stream: Shared, running: A
                     false
                 }
             };
+            if muted {
+                chunk.fill(0.0);
+            }
             let before = pipe.dropped();
             if let Err(e) = pipe.write(&chunk) {
                 eprintln!("uplink: microphone pipe failed: {e}");
@@ -278,6 +345,10 @@ impl Clock {
     fn elapsed_produced(&self) -> Duration {
         Duration::from_micros(self.produced * 1_000_000 / self.per_second)
     }
+}
+
+fn apply_source_mute(name: &str, muted: bool) -> io::Result<()> {
+    crate::pipesource::set_muted(name, muted)
 }
 
 fn now_us() -> u64 {

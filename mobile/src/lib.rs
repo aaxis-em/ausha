@@ -140,6 +140,27 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeUplinkFrame(
     }
 }
 
+/// Silences or restores the microphone on the sender. Safe to call from the
+/// UI thread: the control channel is shared with the keepalive thread.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_ausha_receiver_Native_nativeSetMuted(
+    _env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    muted: jint,
+) -> jint {
+    let Some(handle) = to_handle(handle) else {
+        return -1;
+    };
+    match handle.client.set_muted(muted != 0) {
+        Ok(()) => 0,
+        Err(e) => {
+            log::warn!("could not send mute: {e}");
+            -1
+        }
+    }
+}
+
 /// Encodes and sends one captured frame. Called from the microphone thread,
 /// which is the only caller, exactly as `nativeFill` is only ever called from
 /// the playback thread.

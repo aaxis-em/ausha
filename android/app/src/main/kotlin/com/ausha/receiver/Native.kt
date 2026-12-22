@@ -38,6 +38,9 @@ object Native {
     /** Encodes and sends one captured frame. Returns 0 on success. */
     external fun nativeUplinkSend(handle: Long, input: FloatArray): Int
 
+    /** Tells the sender the microphone is muted or live. Returns 0 on success. */
+    external fun nativeSetMuted(handle: Long, muted: Int): Int
+
     external fun nativeStats(handle: Long): String
 
     external fun nativeIsRunning(handle: Long): Int
