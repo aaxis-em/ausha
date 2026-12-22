@@ -121,6 +121,14 @@ impl Pipeline {
         }
     }
 
+    /// Changes the jitter-buffer preset on a live pipeline. Latency is a
+    /// receiver choice, not something the handshake agrees, so this does not
+    /// need a new session.
+    pub fn set_latency(&mut self, latency: Latency) {
+        let (min_ms, max_ms) = latency.range_ms();
+        self.jitter.set_range(min_ms, max_ms);
+    }
+
     pub fn on_datagram(&mut self, datagram: &[u8], arrival_us: u64) {
         let Ok(packet) = rtp::parse(datagram) else {
             self.rejected += 1;
@@ -168,12 +176,10 @@ impl Pipeline {
         }
 
         let filled = self.ready.len().min(output.len());
-        for slot in output[..filled].iter_mut() {
-            *slot = self.ready.pop_front().unwrap_or(0.0);
-        }
+        copy_ready(&mut self.ready, &mut output[..filled]);
         output[filled..].fill(0.0);
 
-        // Regulated after the pops, on undecoded depth. Two deliberate
+        // Regulated after the copy, on undecoded depth. Two deliberate
         // choices: samples already decoded into `ready` are on their way to
         // the device and cannot absorb a loss burst, and the depth left once
         // this fill has taken its frames is the one a burst has to survive.
@@ -197,6 +203,23 @@ impl Pipeline {
         let ready_ms = ready_frames * 1000.0 / f64::from(self.sample_rate);
         f64::from(self.jitter.depth_ms()) + ready_ms
     }
+}
+
+/// Copies the next `output.len()` samples out of `ready`. A `VecDeque` may
+/// wrap, so this is at most two contiguous copies rather than one pop per
+/// sample on the audio thread.
+fn copy_ready(ready: &mut VecDeque<f32>, output: &mut [f32]) {
+    if output.is_empty() {
+        return;
+    }
+    let (head, tail) = ready.as_slices();
+    let from_head = head.len().min(output.len());
+    output[..from_head].copy_from_slice(&head[..from_head]);
+    if from_head < output.len() {
+        let rest = output.len() - from_head;
+        output[from_head..].copy_from_slice(&tail[..rest]);
+    }
+    ready.drain(..output.len());
 }
 
 #[cfg(test)]

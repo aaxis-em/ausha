@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha</title>
+<title>Ausha — phone as headset for Linux</title>
 
 <meta
   name="description"
-  content="Play Linux computer audio on your Android phone over Wi-Fi and use your phone as a PC microphone for calls. Free, open-source two-way wireless headset."
+  content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: play computer sound on your phone and send the phone mic back for calls."
 >
 
 <meta name="robots" content="index, follow">
@@ -22,15 +22,15 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ausha">
-<meta property="og:title" content="Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha">
-<meta property="og:description" content="Stream Linux audio to Android over local Wi-Fi and send your phone's mic back for calls. Free, open source, no manual PulseAudio setup.">
+<meta property="og:title" content="Ausha — phone as headset for Linux">
+<meta property="og:description" content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: computer sound to the phone, phone mic back for calls.">
 <meta property="og:url" content="https://aaxis-em.github.io/ausha/">
 <meta property="og:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Play Computer Audio on Your Phone &amp; Use It as a Mic – Ausha">
-<meta name="twitter:description" content="Turn your Android phone into a two-way wireless speaker and microphone for your Linux PC over Wi-Fi.">
+<meta name="twitter:title" content="Ausha — phone as headset for Linux">
+<meta name="twitter:description" content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: computer sound to the phone, phone mic back for calls.">
 <meta name="twitter:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
 
 <!-- Structured data -->
@@ -39,9 +39,10 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Ausha",
+  "alternateName": "Ausha — phone as headset for Linux",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Linux, Android",
-  "description": "Open-source local Wi-Fi audio streaming software that turns an Android phone into a two-way wireless speaker and microphone for a Linux computer, with automatic virtual mic and speaker devices.",
+  "description": "Ausha — phone as headset for Linux. Open-source two-way audio over local Wi-Fi: computer sound to an Android phone, and the phone microphone back to the computer for calls.",
   "featureList": [
     "Stream Linux PC audio to Android over local Wi-Fi",
     "Two-way call mode using Android phone as a PC microphone",
@@ -522,7 +523,9 @@ footer nav a:hover { color: var(--paper); }
     <nav>
       <a href="#play-computer-audio">How it works</a>
       <a href="#what">What it is</a>
-      <a href="#use">Install</a>
+      <a href="#install">Install</a>
+      <a href="#use">Use</a>
+      <a href="#remote">Remote desktop</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/aaxis-em/ausha">GitHub</a>
     </nav>
@@ -541,7 +544,7 @@ footer nav a:hover { color: var(--paper); }
   </div>
 
   <div class="wrap">
-    <p class="eyebrow">Two-way local network audio</p>
+    <p class="eyebrow">Ausha — phone as headset for Linux</p>
     <h1>Play Computer Audio on Your Phone — and Use It as Your Mic</h1>
     <p class="tagline-sub">Your phone as a wireless speaker and microphone for your Linux PC.</p>
     <p class="lede">
@@ -560,17 +563,17 @@ footer nav a:hover { color: var(--paper); }
 
     <div class="hero-actions">
       <a href="https://f-droid.org/en/packages/com.ausha.receiver/" class="primary-button">Download on F-Droid</a>
-      <a href="https://github.com/aaxis-em/ausha" class="secondary-button">View Source</a>
+      <a href="https://github.com/aaxis-em/ausha/releases" class="secondary-button">Linux downloads</a>
     </div>
 
     <div class="pair">
       <div class="term">
         <header><span>on the computer</span><span>listen</span></header>
-        <pre><span class="cue">$ </span>cargo run --release --bin ausha</pre>
+        <pre><span class="cue">$ </span>ausha</pre>
       </div>
       <div class="term">
         <header><span>on the computer</span><span>calls too</span></header>
-        <pre><span class="cue">$ </span>cargo run --release --bin ausha -- --uplink</pre>
+        <pre><span class="cue">$ </span>ausha --uplink</pre>
       </div>
     </div>
   </div>
@@ -594,7 +597,7 @@ footer nav a:hover { color: var(--paper); }
       <div>
         <h3>1. Start audio streaming on your PC</h3>
         <p>
-          Run the Ausha sender on your Linux computer.
+          Install the Ausha sender on your Linux computer, then run it.
           It captures whatever the computer is already playing and
           makes it available to connected devices on the same network.
         </p>
@@ -606,7 +609,7 @@ footer nav a:hover { color: var(--paper); }
           Install the Ausha app from
           <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>,
           open it and tap <strong>Scan QR</strong>. Point your camera at the
-          QR code displayed in the terminal on your computer.
+          QR code printed by the sender on your computer.
         </p>
       </div>
 
@@ -621,7 +624,7 @@ footer nav a:hover { color: var(--paper); }
       <div>
         <h3>4. Use two-way audio for calls</h3>
         <p>
-          Enable call mode to send your phone's microphone audio back to
+          Swipe to Phone to send your phone's microphone audio back to
           your computer. Your call app sees it as an input device named
           <strong>Ausha (phone microphone)</strong>.
         </p>
@@ -753,6 +756,81 @@ footer nav a:hover { color: var(--paper); }
   </div>
 </section>
 
+<section id="install">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2>Packages, then the phone app.</h2>
+
+    <p class="section-intro">
+      Linux packages and the Android app are published. There is not yet an
+      apt repository, a dnf repository, or an AUR package, so install the
+      downloaded file. Updates work the same way: download the new release
+      and install it again. Download the files from the
+      <a href="https://github.com/aaxis-em/ausha/releases">releases page</a>.
+      Filenames below are for <strong>0.1.5</strong>; if a newer release is
+      on the page, use those names instead. The <code>.deb</code> and
+      <code>.rpm</code> pull in <code>ffmpeg</code> and <code>pactl</code>.
+      The tarball and AppImage need those already on the machine.
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="n">01</span>
+        <h3>On Debian, Ubuntu or Mint</h3>
+        <div class="detail">
+          <div class="term">
+            <header><span>computer</span><span>.deb</span></header>
+<pre><span class="cue">$ </span>sudo apt install ./ausha_0.1.5_amd64.deb</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">02</span>
+        <h3>On Fedora, RHEL or openSUSE</h3>
+        <div class="detail">
+          <div class="term">
+            <header><span>computer</span><span>.rpm</span></header>
+<pre><span class="cue">$ </span>sudo dnf install ./ausha-0.1.5-1.x86_64.rpm</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">03</span>
+        <h3>On Arch, or any other distribution</h3>
+        <div class="detail">
+          <p>Use the static tarball. The AUR package is not published yet.</p>
+          <div class="term">
+            <header><span>computer</span><span>tarball</span></header>
+<pre><span class="cue">$ </span>tar xf ausha-0.1.5-x86_64-linux-musl.tar.gz
+<span class="cue">$ </span>cd ausha-0.1.5-x86_64-linux-musl
+<span class="cue">$ </span>sudo ./install.sh</pre>
+          </div>
+          <p>Or run the AppImage without installing:</p>
+          <div class="term">
+            <header><span>computer</span><span>AppImage</span></header>
+<pre><span class="cue">$ </span>chmod +x ausha-0.1.5-x86_64.AppImage
+<span class="cue">$ </span>./ausha-0.1.5-x86_64.AppImage</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">04</span>
+        <h3>On the phone</h3>
+        <div class="detail">
+          <p>
+            Install the Ausha receiver app from
+            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
+            No Android Studio or USB debugging required.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="use">
   <div class="wrap">
     <p class="eyebrow">How to use it</p>
@@ -766,17 +844,17 @@ footer nav a:hover { color: var(--paper); }
           <p>To listen only:</p>
           <div class="term">
             <header><span>computer</span><span>listen</span></header>
-<pre><span class="cue">$ </span>cargo run --release --bin ausha</pre>
+<pre><span class="cue">$ </span>ausha</pre>
           </div>
           <p>For calls as well:</p>
           <div class="term">
             <header><span>computer</span><span>calls too</span></header>
-<pre><span class="cue">$ </span>cargo run --release --bin ausha -- --uplink</pre>
+<pre><span class="cue">$ </span>ausha --uplink</pre>
           </div>
           <p>To send sound to the phone only, not through this computer's speakers:</p>
           <div class="term">
             <header><span>computer</span><span>phone only</span></header>
-<pre><span class="cue">$ </span>cargo run --release --bin ausha -- --virtual-sink</pre>
+<pre><span class="cue">$ </span>ausha --virtual-sink</pre>
           </div>
           <p>
             That adds an output named <strong>Ausha (phone speaker)</strong> and
@@ -793,18 +871,6 @@ footer nav a:hover { color: var(--paper); }
 
       <div class="step">
         <span class="n">02</span>
-        <h3>Put the app on your phone</h3>
-        <div class="detail">
-          <p>
-            Install the Ausha receiver app from
-            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
-            No Android Studio or USB debugging required.
-          </p>
-        </div>
-      </div>
-
-      <div class="step">
-        <span class="n">03</span>
         <h3>Connect</h3>
         <div class="detail">
           <p>
@@ -812,20 +878,28 @@ footer nav a:hover { color: var(--paper); }
             your screen. Sound starts straight away.
           </p>
           <p>
-            For calls, also turn on <strong>Call mode</strong> in the app, then
-            pick <strong>Ausha (phone microphone)</strong> as the microphone in Zoom, Discord, Meet —
-            whatever you are calling from.
+            For calls, start the sender with <code>--uplink</code>, swipe to
+            <strong>Phone</strong> in the app, then pick
+            <strong>Ausha (phone microphone)</strong> as the microphone in Zoom, Discord, Meet —
+            whatever you are calling from. Mute from the phone with
+            <strong>Mute</strong>, or run <code>ausha mute</code> on the computer.
           </p>
           <div class="note">
             <strong>Use headphones on the phone for calls.</strong> Speakerphone
             echo cancellation has not been confirmed on real hardware yet, so
             without them the person you are talking to may hear themselves.
           </div>
+          <div class="note">
+            <strong>Bluetooth headphones on the phone add delay.</strong>
+            Ausha reaches the phone over Wi-Fi. If the phone then plays through
+            Bluetooth headphones, those headphones add another 100–200 ms that
+            Ausha cannot remove. Wired or USB-C headphones keep the delay down.
+          </div>
         </div>
       </div>
 
       <div class="step">
-        <span class="n">04</span>
+        <span class="n">03</span>
         <h3>Or listen on another computer</h3>
         <div class="detail">
           <p>
@@ -833,13 +907,90 @@ footer nav a:hover { color: var(--paper); }
           </p>
           <div class="term">
             <header><span>other computer</span><span>listen</span></header>
-<pre><span class="cue">$ </span>cargo run --release --bin ausha-recv -- \
-    --host <span class="dim">&lt;ip&gt;</span> --token <span class="dim">&lt;code&gt;</span></pre>
+<pre><span class="cue">$ </span>ausha-recv --host <span class="dim">&lt;ip&gt;</span> --token <span class="dim">&lt;code&gt;</span></pre>
           </div>
           <p>
             Add <code>--latency low</code> for less delay, or
             <code>--latency stable</code> if the WiFi is poor.
           </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="remote">
+  <div class="wrap">
+    <p class="eyebrow">Remote desktop</p>
+    <h2>Citrix, RDP, and similar.</h2>
+
+    <p class="section-intro">
+      If the call lives on a remote desktop, run Ausha on the Linux machine
+      in front of you — the one running Citrix Workspace, or another
+      remote-desktop client. The phone talks to that local machine.
+      Installing Ausha inside the remote session is often blocked, and the
+      phone cannot sit on that remote desktop anyway.
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="n">01</span>
+        <h3>Start Ausha on the local machine</h3>
+        <div class="detail">
+          <p>Call mode needs the uplink:</p>
+          <div class="term">
+            <header><span>local computer</span><span>calls too</span></header>
+<pre><span class="cue">$ </span>ausha --uplink</pre>
+          </div>
+          <p>
+            Pair the phone and swipe to <strong>Phone</strong>, as above.
+          </p>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">02</span>
+        <h3>Allow sound and the microphone in the client</h3>
+        <div class="detail">
+          <p>
+            The remote-desktop client must play the session on this computer
+            and send this computer's microphone back into the session.
+            Company policy can turn either of those off. On Citrix Workspace
+            for Linux, open Preferences, then <strong>Mic &amp; Webcam</strong>,
+            and choose <strong>Use my microphone and webcam</strong>. If the
+            microphone still does not reach the session, set
+            <code>AllowAudioInput=True</code> in
+            <code>~/.ICAClient/wfclient.ini</code> and reconnect.
+          </p>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">03</span>
+        <h3>Pick the Ausha microphone in the session</h3>
+        <div class="detail">
+          <p>
+            Inside the session, pick <strong>Ausha (phone microphone)</strong>
+            if that name appears. Leave playback on this computer's speakers,
+            or pick <strong>Ausha (phone speaker)</strong> if you started with
+            <code>--virtual-sink</code>. Current Citrix Workspace for Linux
+            shows local devices by name. If the session only shows a generic
+            redirected device such as <strong>Citrix HDX Audio</strong>, set
+            this computer's default input to
+            <strong>Ausha (phone microphone)</strong> and its default output
+            to the speakers Ausha is capturing, then reconnect.
+          </p>
+          <p>
+            The client then plays the remote call on this computer, Ausha
+            sends that sound to the phone, and the phone's microphone goes
+            back into the session.
+          </p>
+          <div class="note">
+            <strong>Use headphones on the phone for calls.</strong>
+            Speakerphone echo cancellation has not been confirmed on real
+            hardware yet, so without them the person you are talking to may
+            hear themselves.
+          </div>
         </div>
       </div>
     </div>
@@ -956,7 +1107,7 @@ footer nav a:hover { color: var(--paper); }
             Yes. Unlike tools that require manually creating null sinks and
             remapping sources in PulseAudio or PipeWire, starting Ausha with
             <code>--uplink</code> automatically creates an input device named
-            <strong>Ausha (phone microphone)</strong>. Enable call mode in the
+            <strong>Ausha (phone microphone)</strong>. Swipe to Phone in the
             Android app and select it in any call app.
           </p>
         </div>
@@ -982,6 +1133,26 @@ footer nav a:hover { color: var(--paper); }
           <p>
             No. Ausha works entirely over Wi-Fi. Both devices just need to be
             on the same local network.
+          </p>
+          <p>
+            Bluetooth headphones on the phone still add delay. Ausha cannot
+            remove the 100–200 ms those headphones add after the sound
+            reaches the phone. Wired or USB-C headphones keep the delay down.
+          </p>
+        </div>
+      </details>
+
+      <details class="fault-accordion">
+        <summary>Can I use Ausha with Citrix or another remote desktop?</summary>
+        <div class="fault-body">
+          <p>
+            Yes. Run Ausha on the local Linux machine that is running the
+            remote-desktop client, start it with <code>--uplink</code>, pair
+            the phone, and swipe to <strong>Phone</strong>. Allow the client to play sound
+            on this computer and to use this computer's microphone, then pick
+            <strong>Ausha (phone microphone)</strong> in the session if that
+            name appears. Use headphones on the phone. See
+            <a href="#remote">Remote desktop / Citrix</a>.
           </p>
         </div>
       </details>
@@ -1018,7 +1189,7 @@ footer nav a:hover { color: var(--paper); }
         </g>
       </svg>
     </span>
-    <p>Ausha — your phone as a wireless speaker and microphone for your Linux PC, over your own WiFi.</p>
+    <p>Ausha — phone as headset for Linux. Two-way audio over your own Wi-Fi.</p>
     <nav>
       <a href="https://github.com/aaxis-em/ausha">Source</a>
       <a href="https://github.com/aaxis-em/ausha/blob/main/arch.md">Architecture</a>

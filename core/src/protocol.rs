@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{config, crypto};
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "snake_case")]
 pub enum ClientMessage {
     Hello {
@@ -24,7 +24,17 @@ pub enum ClientMessage {
         jitter_ms: u32,
         buffer_ms: u32,
     },
+    /// Silences the microphone without ending the call. Absent from an older
+    /// client, which simply never mutes this way.
+    Mute {
+        #[serde(default)]
+        on: bool,
+    },
     Bye,
+    /// A message this version does not know. Ignored so a newer client can
+    /// talk to this sender without dropping the session.
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -149,5 +159,57 @@ mod tests {
             assert_eq!(normalize_token(typed), expected, "{typed:?} should match");
         }
         assert_ne!(normalize_token("c83887a93b04"), expected);
+    }
+
+    #[test]
+    fn mute_round_trips() {
+        for on in [true, false] {
+            let message = ClientMessage::Mute { on };
+            let json = serde_json::to_string(&message).unwrap();
+            assert_eq!(json, format!(r#"{{"t":"mute","on":{on}}}"#));
+            assert_eq!(
+                serde_json::from_str::<ClientMessage>(&json).unwrap(),
+                message
+            );
+        }
+    }
+
+    #[test]
+    fn mute_defaults_off_when_on_is_absent() {
+        assert_eq!(
+            serde_json::from_str::<ClientMessage>(r#"{"t":"mute"}"#).unwrap(),
+            ClientMessage::Mute { on: false }
+        );
+    }
+
+    #[test]
+    fn mute_ignores_unknown_fields() {
+        assert_eq!(
+            serde_json::from_str::<ClientMessage>(r#"{"t":"mute","on":true,"why":"ui"}"#).unwrap(),
+            ClientMessage::Mute { on: true }
+        );
+    }
+
+    #[test]
+    fn hello_without_uplink_is_still_a_listener() {
+        let parsed: ClientMessage =
+            serde_json::from_str(r#"{"t":"hello","ver":1,"name":"phone","token":"abcd"}"#).unwrap();
+        assert_eq!(
+            parsed,
+            ClientMessage::Hello {
+                ver: 1,
+                name: "phone".to_string(),
+                token: "abcd".to_string(),
+                uplink: false,
+            }
+        );
+    }
+
+    #[test]
+    fn unknown_client_messages_parse_as_unknown() {
+        assert_eq!(
+            serde_json::from_str::<ClientMessage>(r#"{"t":"hold","on":true}"#).unwrap(),
+            ClientMessage::Unknown
+        );
     }
 }

@@ -1,5 +1,6 @@
 package com.ausha.receiver
 
+import android.content.Context
 import android.net.Uri
 
 /**
@@ -26,5 +27,34 @@ data class Pairing(val host: String, val port: Int, val token: String, val name:
         }
 
         const val DEFAULT_PORT = 6996
+    }
+}
+
+/** The last sender the listener actually connected to, so a restart can refill the form. */
+data class SavedPairing(val host: String, val port: String, val token: String)
+
+object LastPairing {
+    private const val PREFS = "ausha.pairing"
+    private const val HOST = "host"
+    private const val PORT = "port"
+    private const val TOKEN = "token"
+
+    fun load(context: Context): SavedPairing {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return SavedPairing(
+            host = prefs.getString(HOST, "").orEmpty(),
+            port = prefs.getString(PORT, Pairing.DEFAULT_PORT.toString())
+                ?: Pairing.DEFAULT_PORT.toString(),
+            token = prefs.getString(TOKEN, "").orEmpty(),
+        )
+    }
+
+    fun save(context: Context, host: String, port: String, token: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(HOST, host)
+            .putString(PORT, port)
+            .putString(TOKEN, token)
+            .apply()
     }
 }

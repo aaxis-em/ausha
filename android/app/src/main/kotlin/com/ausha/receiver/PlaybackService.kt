@@ -21,6 +21,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -58,6 +59,7 @@ class PlaybackService : Service(), Transport.Controls {
      * a network coming back does not restart a stream they stopped on purpose.
      */
     private var paused = false
+    private var ignoreNoisyUntil = 0L
 
     private data class Target(
         val host: String,
@@ -70,7 +72,13 @@ class PlaybackService : Service(), Transport.Controls {
 
     /** Unplugging headphones should pause rather than play out loud. */
     private val becomingNoisy = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = onPause()
+        override fun onReceive(context: Context?, intent: Intent?) {
+            // Call mode deliberately moves playback to the speaker, and some
+            // devices report that route change as becoming noisy.
+            if (target?.callMode == true) return
+            if (SystemClock.elapsedRealtime() < ignoreNoisyUntil) return
+            onPause()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -88,6 +96,7 @@ class PlaybackService : Service(), Transport.Controls {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         scope.launch { Playback.state.collect(::onEngineState) }
+        scope.launch { Playback.muted.collect { onEngineState(Playback.state.value) } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -97,23 +106,23 @@ class PlaybackService : Service(), Transport.Controls {
                 onStop()
                 return START_NOT_STICKY
             }
+            ACTION_RECONFIGURE -> return reconfigure(intent)
         }
-        val host = intent?.getStringExtra(EXTRA_HOST) ?: return START_NOT_STICKY
-        val callMode = intent.getBooleanExtra(EXTRA_CALL_MODE, false) && canRecord()
+        val start = intent ?: return START_NOT_STICKY
+        val host = start.getStringExtra(EXTRA_HOST)?.trim().orEmpty()
+        if (host.isEmpty()) return START_NOT_STICKY
+        val callMode = start.getBooleanExtra(EXTRA_CALL_MODE, false) && canRecord()
         val next = Target(
             host = host,
-            port = intent.getIntExtra(EXTRA_PORT, 6996),
-            token = intent.getStringExtra(EXTRA_TOKEN).orEmpty(),
-            name = intent.getStringExtra(EXTRA_NAME) ?: Build.MODEL,
+            port = start.getIntExtra(EXTRA_PORT, 6996),
+            token = start.getStringExtra(EXTRA_TOKEN).orEmpty(),
+            name = start.getStringExtra(EXTRA_NAME) ?: Build.MODEL,
             // Call mode brings its own buffer: a conversation needs a tighter
             // one than any listening preset, so it overrides the choice.
-            latency = when {
-                callMode -> AudioEngine.Latency.Voice
-                else -> AudioEngine.Latency.presets[
-                    intent.getIntExtra(EXTRA_LATENCY, AudioEngine.Latency.Balanced.ordinal)
-                        .coerceIn(0, AudioEngine.Latency.presets.lastIndex)
-                ]
-            },
+            latency = latencyFor(
+                callMode,
+                start.getIntExtra(EXTRA_LATENCY, AudioEngine.Latency.Balanced.ordinal),
+            ),
             callMode = callMode,
         )
         // Pairing with a different sender while playing should switch to it,
@@ -125,6 +134,7 @@ class PlaybackService : Service(), Transport.Controls {
         transport.describe(next.host)
 
         startForegroundCompat()
+        Playback.preparePlayback = { applyAudioPath() }
         // Playing first: registering the callback reports the current default
         // network straight away, and that arrives as a reconnect if the engine
         // is not already running.
@@ -132,6 +142,48 @@ class PlaybackService : Service(), Transport.Controls {
         watchNetwork()
         return START_STICKY
     }
+
+    /**
+     * Call mode is agreed in the handshake, so changing it rebuilds the
+     * session. Latency is only the phone's jitter buffer, so that change stays
+     * on the live session. The host and token stay with the service: the
+     * activity that collected them may already have been destroyed.
+     */
+    private fun reconfigure(intent: Intent): Int {
+        startForegroundCompat()
+        val current = target ?: run {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val callMode = intent.getBooleanExtra(EXTRA_CALL_MODE, current.callMode) && canRecord()
+        val next = current.copy(
+            latency = latencyFor(
+                callMode,
+                intent.getIntExtra(EXTRA_LATENCY, current.latency.ordinal),
+            ),
+            callMode = callMode,
+        )
+        target = next
+        transport.describe(next.host)
+        startForegroundCompat()
+        Playback.preparePlayback = { applyAudioPath() }
+        ignoreNoisyUntil = SystemClock.elapsedRealtime() + ROUTE_SETTLE_MS
+        Log.i(TAG, "reconfigure callMode=${next.callMode} latency=${next.latency}")
+        when {
+            next.callMode != current.callMode -> onPlay()
+            next.latency != current.latency -> Playback.engine.setLatency(next.latency)
+        }
+        watchNetwork()
+        return START_STICKY
+    }
+
+    private fun latencyFor(callMode: Boolean, ordinal: Int): AudioEngine.Latency =
+        when {
+            callMode -> AudioEngine.Latency.Voice
+            ordinal in AudioEngine.Latency.presets.indices ->
+                AudioEngine.Latency.presets[ordinal]
+            else -> AudioEngine.Latency.Balanced
+        }
 
     /**
      * The system starts the service to deliver a media button, so it has to
@@ -146,6 +198,7 @@ class PlaybackService : Service(), Transport.Controls {
 
     override fun onDestroy() {
         stopPlayback()
+        Playback.preparePlayback = {}
         releaseLocks()
         unwatchNetwork()
         abandonFocus()
@@ -184,9 +237,28 @@ class PlaybackService : Service(), Transport.Controls {
 
     private fun startPlayback() {
         val target = target ?: return
-        // The echo canceller only works on the communication path, and the
-        // whole path — capture, playback and this mode — has to be on it
-        // together or it has nothing to cancel against.
+        ignoreNoisyUntil = SystemClock.elapsedRealtime() + ROUTE_SETTLE_MS
+        Log.i(TAG, "startPlayback callMode=${target.callMode} latency=${target.latency}")
+        Playback.engine.start(
+            target.host,
+            target.port,
+            target.token,
+            target.name,
+            target.latency,
+            target.callMode,
+        )
+    }
+
+    /**
+     * Applied when a session is about to play, not when a reconnect starts, so
+     * the current track keeps its route until the new handshake has finished.
+     *
+     * The echo canceller only works on the communication path, and the whole
+     * path — capture, playback and this mode — has to be on it together or it
+     * has nothing to cancel against.
+     */
+    private fun applyAudioPath() {
+        val target = target ?: return
         val mode = when {
             target.callMode -> AudioManager.MODE_IN_COMMUNICATION
             else -> AudioManager.MODE_NORMAL
@@ -202,18 +274,16 @@ class PlaybackService : Service(), Transport.Controls {
             routeCallAudio()
             raiseCallVolume()
             proximityLock.acquire()
+        } else {
+            proximityLock.release()
+            restoreCallVolume()
+            clearCallRouting()
         }
-        Playback.engine.start(
-            target.host,
-            target.port,
-            target.token,
-            target.name,
-            target.latency,
-            target.callMode,
-        )
+        ignoreNoisyUntil = SystemClock.elapsedRealtime() + ROUTE_SETTLE_MS
     }
 
     private fun stopPlayback() {
+        Playback.setMuted(false)
         Playback.engine.stop()
         proximityLock.release()
         restoreCallVolume()
@@ -321,7 +391,7 @@ class PlaybackService : Service(), Transport.Controls {
         val live = state == AudioEngine.State.Playing || state == AudioEngine.State.Connecting
         val toggle = NotificationCompat.Action(
             if (live) R.drawable.ic_pause else R.drawable.ic_play,
-            if (live) "Pause" else "Play",
+            getString(if (live) R.string.notification_pause else R.string.notification_play),
             MediaButtonReceiver.buildMediaButtonPendingIntent(
                 this,
                 PlaybackStateCompat.ACTION_PLAY_PAUSE,
@@ -334,7 +404,7 @@ class PlaybackService : Service(), Transport.Controls {
             .setSmallIcon(R.drawable.ic_ausha_mark)
             .setContentIntent(open)
             .addAction(toggle)
-            .addAction(NotificationCompat.Action(R.drawable.ic_stop, "Stop", stop))
+            .addAction(NotificationCompat.Action(R.drawable.ic_stop, getString(R.string.notification_stop), stop))
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()
                     .setMediaSession(transport.token)
@@ -348,23 +418,25 @@ class PlaybackService : Service(), Transport.Controls {
     }
 
     private fun describe(state: AudioEngine.State): String {
-        val host = target?.host ?: return "Not connected"
+        val host = target?.host ?: return getString(R.string.notification_not_connected)
         return when (state) {
-            AudioEngine.State.Playing -> when (target?.callMode) {
-                true -> "Call mode with $host"
-                else -> "Streaming from $host"
+            AudioEngine.State.Playing -> when {
+                target?.callMode == true && Playback.engine.isMuted ->
+                    getString(R.string.notification_call_mode_muted, host)
+                target?.callMode == true -> getString(R.string.notification_call_mode, host)
+                else -> getString(R.string.notification_streaming, host)
             }
-            AudioEngine.State.Connecting -> "Connecting to $host…"
-            AudioEngine.State.Failed -> Playback.engine.failure ?: "Playback failed"
+            AudioEngine.State.Connecting -> getString(R.string.notification_connecting, host)
+            AudioEngine.State.Failed -> Playback.engine.failure ?: getString(R.string.notification_failed)
             AudioEngine.State.Idle, AudioEngine.State.Stopped ->
-                if (paused) "Paused" else "Not streaming"
+                if (paused) getString(R.string.notification_paused) else getString(R.string.notification_not_streaming)
         }
     }
 
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Playback",
+            getString(R.string.notification_channel),
             NotificationManager.IMPORTANCE_LOW,
         )
         channel.setShowBadge(false)
@@ -407,6 +479,9 @@ class PlaybackService : Service(), Transport.Controls {
 
     /** Pause for calls and other apps rather than talking over them. */
     private fun requestFocus(): Boolean {
+        // A second request abandons the first, and the first listener then
+        // sees AUDIOFOCUS_LOSS and stops the session that just started.
+        focusRequest?.let { return true }
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -422,8 +497,10 @@ class PlaybackService : Service(), Transport.Controls {
                 }
             }
             .build()
-        focusRequest = request
-        return audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        val granted =
+            audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted) focusRequest = request
+        return granted
     }
 
     private fun abandonFocus() {
@@ -483,7 +560,9 @@ class PlaybackService : Service(), Transport.Controls {
 
         private const val CHANNEL_ID = "ausha.playback"
         private const val NOTIFICATION_ID = 1
+        private const val ROUTE_SETTLE_MS = 1500L
         const val ACTION_STOP = "com.ausha.receiver.STOP"
+        const val ACTION_RECONFIGURE = "com.ausha.receiver.RECONFIGURE"
         const val EXTRA_HOST = "host"
         const val EXTRA_PORT = "port"
         const val EXTRA_TOKEN = "token"
@@ -515,14 +594,38 @@ class PlaybackService : Service(), Transport.Controls {
                 Intent(context, PlaybackService::class.java).setAction(ACTION_STOP)
             )
         }
+
+        fun reconfigure(
+            context: Context,
+            latency: AudioEngine.Latency,
+            callMode: Boolean,
+        ) {
+            val intent = Intent(context, PlaybackService::class.java)
+                .setAction(ACTION_RECONFIGURE)
+                .putExtra(EXTRA_LATENCY, latency.ordinal)
+                .putExtra(EXTRA_CALL_MODE, callMode)
+            context.startForegroundService(intent)
+        }
     }
 }
 
 /** One engine for the process, shared by the service and the UI. */
 object Playback {
     private val current = MutableStateFlow(AudioEngine.State.Idle)
+    private val mutedState = MutableStateFlow(false)
 
     val state: StateFlow<AudioEngine.State> = current
+    val muted: StateFlow<Boolean> = mutedState
 
-    val engine = AudioEngine { current.value = it }
+    @Volatile var preparePlayback: () -> Unit = {}
+
+    val engine = AudioEngine(
+        onState = { current.value = it },
+        onHandoff = { preparePlayback() },
+    )
+
+    fun setMuted(on: Boolean) {
+        engine.setMuted(on)
+        mutedState.value = on
+    }
 }

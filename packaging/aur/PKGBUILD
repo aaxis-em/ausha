@@ -1,7 +1,7 @@
 # Maintainer: Aaxis-em <aashishadhikari693@gmail.com>
 
 pkgname=ausha
-pkgver=0.1.0
+pkgver=0.1.5
 pkgrel=1
 pkgdesc='Stream desktop audio to receivers on the local network, and use a phone as the microphone'
 arch=('x86_64' 'aarch64')
@@ -11,9 +11,9 @@ depends=('gcc-libs' 'glibc' 'ffmpeg' 'libpulse' 'iproute2')
 makedepends=('cargo' 'cmake')
 optdepends=('alsa-utils: aplay output for ausha-recv')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-# Replace with the output of `updpkgsums` once the tag is pushed; SKIP will not
-# pass AUR review for a tagged tarball.
-sha256sums=('SKIP')
+# GitHub tag tarball fetched 2026-12-22. If makepkg reports a mismatch, GitHub
+# regenerated the archive: run `updpkgsums` and refresh .SRCINFO before upload.
+sha256sums=('c65bd3ea2e6dbe19b6d417351b45a00d4dc3220e89d8ad9d9ab588c6989531c0')
 
 prepare() {
     cd "$pkgname-$pkgver"
@@ -47,4 +47,19 @@ package() {
     done
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
     install -Dm644 Readme.md "$pkgdir/usr/share/doc/$pkgname/Readme.md"
+
+    # These files land in the tree after the 0.1.5 tag, so a build of that tag
+    # still succeeds and a later tag that contains them installs them.
+    if [[ -f packaging/ausha.service ]]; then
+        install -Dm644 packaging/ausha.service \
+            "$pkgdir/usr/lib/systemd/user/ausha.service"
+    fi
+    if [[ -f packaging/ausha.desktop ]]; then
+        install -Dm644 packaging/ausha.desktop \
+            "$pkgdir/usr/share/applications/ausha.desktop"
+    fi
+    if [[ -f assets/ausha-icon.png ]]; then
+        install -Dm644 assets/ausha-icon.png \
+            "$pkgdir/usr/share/icons/hicolor/512x512/apps/ausha.png"
+    fi
 }

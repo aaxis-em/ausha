@@ -2,9 +2,9 @@
 Type=Application
 Name=Ausha
 GenericName=Desktop audio streaming
-Comment=Stream desktop audio to receivers on the local network
+Comment=Phone as headset for Linux — two-way audio over Wi-Fi
 Exec=ausha
 Icon=io.github.aaxis_em.ausha
 Categories=AudioVideo;Audio;
 Terminal=true
-Keywords=audio;stream;cast;speaker;microphone;
+Keywords=audio;stream;headset;linux;android;pulseaudio;pipewire;speaker;microphone;

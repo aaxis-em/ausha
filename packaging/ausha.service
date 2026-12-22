@@ -1,0 +1,14 @@
+[Unit]
+Description=Ausha desktop audio sender
+Documentation=man:ausha(1)
+After=pipewire.service pipewire-pulse.service pulseaudio.service
+Wants=pipewire-pulse.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ausha --no-qr
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

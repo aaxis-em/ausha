@@ -7,26 +7,41 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 class MainActivity : ComponentActivity() {
 
@@ -34,8 +49,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.decorView.isForceDarkAllowed = false
+        }
         consumeLink(intent)
-        setContent { MaterialTheme(colorScheme = darkColorScheme()) { AushaApp(pairingFromLink) } }
+        setContent { AushaTheme { AushaApp(pairingFromLink) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -51,35 +69,49 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AushaApp(links: MutableStateFlow<Pairing?>) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val discovery = remember { Discovery(context) }
-    val senders by discovery.senders().collectAsState(emptyList())
     val link by links.collectAsState()
 
-    var host by rememberSaveable { mutableStateOf("") }
-    var port by rememberSaveable { mutableStateOf(Pairing.DEFAULT_PORT.toString()) }
-    var token by rememberSaveable { mutableStateOf("") }
+    val savedPairing = remember { LastPairing.load(context) }
+    var host by rememberSaveable { mutableStateOf(savedPairing.host) }
+    var port by rememberSaveable { mutableStateOf(savedPairing.port) }
+    var token by rememberSaveable { mutableStateOf(savedPairing.token) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var latency by rememberSaveable { mutableStateOf(AudioEngine.Latency.Balanced) }
     var callMode by rememberSaveable { mutableStateOf(false) }
-    var stats by remember { mutableStateOf(Stats()) }
+    var sessionWanted by rememberSaveable { mutableStateOf(false) }
+    var hadSuccessfulPairing by rememberSaveable {
+        mutableStateOf(savedPairing.host.isNotBlank() && savedPairing.token.isNotBlank())
+    }
     val state by Playback.state.collectAsState()
+    val muted by Playback.muted.collectAsState()
+    val screen = sessionScreen(state, callMode, sessionWanted)
+    val discover = screen == SessionScreen.Connect && !scanning
+    val senderFlow = remember(discovery, discover) {
+        if (discover) discovery.senders() else flowOf(emptyList())
+    }
+    val senders by senderFlow.collectAsState(emptyList())
 
     val notifications = if (Build.VERSION.SDK_INT >= 33) {
         rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
     } else null
     val camera = rememberPermissionState(Manifest.permission.CAMERA)
-    val connected = state == AudioEngine.State.Playing || state == AudioEngine.State.Connecting
+    val connected = screen != SessionScreen.Connect
 
-    fun connect(withCallMode: Boolean) = PlaybackService.start(
-        context,
-        host.trim(),
-        port.toIntOrNull() ?: Pairing.DEFAULT_PORT,
-        token.trim(),
-        Build.MODEL,
-        latency,
-        withCallMode,
-    )
+    fun connect(withCallMode: Boolean) {
+        sessionWanted = true
+        LastPairing.save(context, host.trim(), port, token.trim())
+        PlaybackService.start(
+            context,
+            host.trim(),
+            port.toIntOrNull() ?: Pairing.DEFAULT_PORT,
+            token.trim(),
+            Build.MODEL,
+            latency,
+            withCallMode,
+        )
+    }
 
     // A pairing carries everything needed, so acting on it immediately is the
     // point: scanning a code should start playback, not fill in a form.
@@ -91,10 +123,36 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
         connect(withCallMode)
     }
 
+    fun stopSession() {
+        Playback.setMuted(false)
+        PlaybackService.stop(context)
+        callMode = false
+        sessionWanted = false
+    }
+
+    val latestCallMode by rememberUpdatedState(callMode)
+    val latestConnected by rememberUpdatedState(connected)
+
     // Call mode is agreed in the handshake, so changing it mid-session means
     // reconnecting, and only once the microphone can actually be used.
     val microphone = rememberPermissionState(Manifest.permission.RECORD_AUDIO) { granted ->
-        if (granted && callMode && connected) connect(withCallMode = true)
+        if (granted && latestCallMode && latestConnected) {
+            PlaybackService.reconfigure(context, latency, callMode = true)
+        }
+    }
+
+    fun enterPhoneMode() {
+        callMode = true
+        when {
+            !microphone.status.isGranted -> microphone.launchPermissionRequest()
+            connected -> PlaybackService.reconfigure(context, latency, callMode = true)
+        }
+    }
+
+    fun leavePhoneMode() {
+        Playback.setMuted(false)
+        callMode = false
+        if (connected) PlaybackService.reconfigure(context, latency, callMode = false)
     }
 
     // Call mode plays on the voice call stream, which carries its own volume.
@@ -113,224 +171,153 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
             // A link from outside the app never turns the microphone on: it
             // can arrive while the app is in the background, where a microphone
             // foreground service cannot be started.
+            callMode = false
             pair(it, withCallMode = false)
+        }
+    }
+
+    LaunchedEffect(state) {
+        if (state == AudioEngine.State.Playing) {
+            hadSuccessfulPairing = true
+            sessionWanted = true
+        }
+        if (state == AudioEngine.State.Failed) {
+            callMode = false
+            sessionWanted = false
         }
     }
 
     LaunchedEffect(Unit) {
         notifications?.takeIf { !it.status.isGranted }?.launchPermissionRequest()
-        while (true) {
-            stats = Playback.engine.stats
-            delay(500)
+        if (host.isBlank() || token.isBlank()) {
+            val saved = LastPairing.load(context)
+            if (host.isBlank()) host = saved.host
+            if (token.isBlank()) token = saved.token
+            if (port.isBlank()) port = saved.port
+            if (saved.host.isNotBlank() && saved.token.isNotBlank()) hadSuccessfulPairing = true
         }
     }
 
     if (scanning) {
-        Scaffold { padding ->
-            Column(Modifier.padding(padding).fillMaxSize()) {
-                if (camera.status.isGranted) {
-                    QrScanner(Modifier.weight(1f)) { pair(it, withCallMode = callMode) }
-                } else {
-                    LaunchedEffect(Unit) { camera.launchPermissionRequest() }
-                    Box(Modifier.weight(1f), Alignment.Center) {
-                        Text("Camera permission is needed to scan the pairing code")
-                    }
-                }
-                TextButton(onClick = { scanning = false }, modifier = Modifier.padding(16.dp)) {
-                    Text("Cancel")
-                }
-            }
-        }
+        ScanPairing(
+            cameraGranted = camera.status.isGranted,
+            onRequestCamera = { camera.launchPermissionRequest() },
+            onPaired = { pair(it, withCallMode = false) },
+            onCancel = { scanning = false },
+        )
         return
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Ausha") },
+                title = {
+                    Text(
+                        stringResource(
+                            when (screen) {
+                                SessionScreen.Connect -> R.string.screen_connect
+                                SessionScreen.Streamer -> R.string.screen_streamer
+                                SessionScreen.Phone -> R.string.screen_phone
+                            },
+                        ),
+                    )
+                },
                 navigationIcon = {
                     Icon(
                         painterResource(R.drawable.ic_ausha_mark),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.app_mark_description),
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                ),
             )
         },
     ) { padding ->
-        Column(
-            Modifier.padding(padding).padding(16.dp).fillMaxSize().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            StatusCard(state, stats, Playback.engine.failure)
-
-            if (senders.isNotEmpty()) {
-                Text("Senders on this network", style = MaterialTheme.typography.titleSmall)
-                LazyColumn(Modifier.heightIn(max = 160.dp)) {
-                    items(senders) { sender ->
-                        ListItem(
-                            headlineContent = { Text(sender.name) },
-                            supportingContent = { Text("${sender.host}:${sender.port}") },
-                            modifier = Modifier.clickable {
-                                host = sender.host
-                                port = sender.port.toString()
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (screen) {
+                SessionScreen.Connect -> ConnectScreen(
+                    state = state,
+                    failure = Playback.engine.failure,
+                    senders = senders,
+                    host = host,
+                    port = port,
+                    token = token,
+                    onHostChange = { host = it },
+                    onPortChange = { port = it.filter(Char::isDigit).take(5) },
+                    onTokenChange = { token = it },
+                    onPickSender = { sender ->
+                        host = sender.host
+                        port = sender.port.toString()
+                    },
+                    onConnect = { connect(withCallMode = false) },
+                    onScanQr = { scanning = true },
+                    showLastPairing = hadSuccessfulPairing,
+                )
+                SessionScreen.Streamer, SessionScreen.Phone -> ModePager(
+                    callMode = callMode,
+                    onShowStreamer = { leavePhoneMode() },
+                    onShowPhone = { enterPhoneMode() },
+                    streamer = {
+                        StreamerScreen(
+                            state = state,
+                            failure = Playback.engine.failure,
+                            latency = latency,
+                            onLatencyChange = { option ->
+                                if (option == latency) return@StreamerScreen
+                                latency = option
+                                if (connected) {
+                                    PlaybackService.reconfigure(context, option, callMode = callMode)
+                                }
                             },
+                            onStop = { stopSession() },
                         )
-                    }
+                    },
+                    phone = {
+                        PhoneScreen(
+                            state = state,
+                            failure = Playback.engine.failure,
+                            microphoneGranted = microphone.status.isGranted,
+                            muted = muted,
+                            onMuteChange = { Playback.setMuted(it) },
+                            onEnd = { stopSession() },
+                            onRequestMicrophone = { microphone.launchPermissionRequest() },
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScanPairing(
+    cameraGranted: Boolean,
+    onRequestCamera: () -> Unit,
+    onPaired: (Pairing) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val cancelDescription = stringResource(R.string.cancel_scan_description)
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (cameraGranted) {
+                QrScanner(Modifier.weight(1f), onPaired)
+            } else {
+                LaunchedEffect(Unit) { onRequestCamera() }
+                Box(Modifier.weight(1f), Alignment.Center) {
+                    Text(stringResource(R.string.camera_permission_needed))
                 }
             }
-
-            OutlinedTextField(
-                value = host,
-                onValueChange = { host = it },
-                label = { Text("Sender address") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = port,
-                    onValueChange = { port = it.filter(Char::isDigit).take(5) },
-                    label = { Text("Port") },
-                    singleLine = true,
-                    modifier = Modifier.width(120.dp),
-                )
-                OutlinedTextField(
-                    value = token,
-                    onValueChange = { token = it },
-                    label = { Text("Pairing token") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Latency", style = MaterialTheme.typography.titleSmall)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    AudioEngine.Latency.presets.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = latency == option,
-                            onClick = { latency = option },
-                            enabled = !callMode,
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index,
-                                AudioEngine.Latency.presets.size,
-                            ),
-                        ) { Text(option.name) }
-                    }
-                }
-                Text(
-                    when {
-                        callMode -> "Call mode uses its own, tighter buffer."
-                        latency == AudioEngine.Latency.Low ->
-                            "Least delay. Best on a quiet network."
-                        latency == AudioEngine.Latency.Stable ->
-                            "Deepest buffer. For a weak signal."
-                        else -> "Default. Absorbs ordinary WiFi loss."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-
-            CallMode(
-                enabled = callMode,
-                granted = microphone.status.isGranted,
-                onChange = { wanted ->
-                    callMode = wanted
-                    when {
-                        wanted && !microphone.status.isGranted ->
-                            microphone.launchPermissionRequest()
-                        connected -> connect(withCallMode = wanted)
-                    }
-                },
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(
-                    onClick = { connect(withCallMode = callMode) },
-                    enabled = host.isNotBlank() && token.isNotBlank() &&
-                        state != AudioEngine.State.Playing,
-                ) { Text("Connect") }
-
-                OutlinedButton(
-                    onClick = { PlaybackService.stop(context) },
-                    enabled = state == AudioEngine.State.Playing ||
-                        state == AudioEngine.State.Connecting,
-                ) { Text("Stop") }
-
-                OutlinedButton(onClick = { scanning = true }) { Text("Scan QR") }
+            TextButton(
+                onClick = onCancel,
+                modifier = Modifier.padding(16.dp).semantics { contentDescription = cancelDescription },
+            ) {
+                Text(stringResource(R.string.cancel))
             }
         }
-    }
-}
-
-/**
- * Call mode is a mode, not a setting: it moves the whole audio path onto the
- * platform's communication route so that the echo canceller has our own
- * playback to cancel against, and that route trades fidelity for it.
- */
-@Composable
-private fun CallMode(enabled: Boolean, granted: Boolean, onChange: (Boolean) -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(16.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Call mode", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    when {
-                        enabled && !granted ->
-                            "Needs permission to use the microphone."
-                        enabled ->
-                            "This phone is the microphone. Choose “Ausha (phone microphone)” as the input " +
-                                "in your call app. Sound quality drops while this is on."
-                        else ->
-                            "Send this phone’s microphone to the computer, to take a " +
-                                "call on it from here."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Switch(checked = enabled, onCheckedChange = onChange)
-        }
-    }
-}
-
-@Composable
-private fun StatusCard(state: AudioEngine.State, stats: Stats, failure: String?) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                when (state) {
-                    AudioEngine.State.Idle -> "Not connected"
-                    AudioEngine.State.Connecting -> "Connecting…"
-                    AudioEngine.State.Playing -> "Playing"
-                    AudioEngine.State.Stopped -> "Stopped"
-                    AudioEngine.State.Failed -> "Failed: ${failure ?: "unknown"}"
-                },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (state == AudioEngine.State.Playing || stats.received > 0) {
-                Metric("Latency", "%.0f ms".format(stats.latencyMs))
-                Metric("Buffer", "${stats.depthMs} / ${stats.targetMs} ms")
-                Metric("Jitter", "%.1f ms".format(stats.jitterMs))
-                Metric("Loss", "%.2f%%".format(stats.lossPercent))
-                Metric("Recovered by FEC", stats.recovered.toString())
-                Metric("Concealed", stats.concealed.toString())
-                Metric("Underruns", stats.underruns.toString())
-                Metric("Clock correction", "%.4f".format(stats.ratio))
-            }
-        }
-    }
-}
-
-@Composable
-private fun Metric(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
     }
 }

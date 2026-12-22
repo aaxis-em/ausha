@@ -1,1 +1,1 @@
-Listen to your computer's audio on your phone over Wi-Fi
+Phone as headset for Linux: two-way audio over Wi-Fi

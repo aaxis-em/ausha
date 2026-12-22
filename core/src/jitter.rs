@@ -129,6 +129,16 @@ impl JitterBuffer {
         (self.frames.len() as u32) * self.frame_ms
     }
 
+    /// Moves the target into a new latency preset without dropping packets
+    /// already held. The next retarget and any needed fill or shed follow from
+    /// the usual depth rules.
+    pub fn set_range(&mut self, min_target_ms: u32, max_target_ms: u32) {
+        self.min_target_ms = min_target_ms;
+        self.max_target_ms = max_target_ms;
+        self.target_ms = self.target_ms.clamp(min_target_ms, max_target_ms);
+        self.stats.target_ms = self.target_ms;
+    }
+
     pub fn insert(&mut self, packet: &Packet, arrival_us: u64) {
         self.observe_jitter(packet.timestamp, arrival_us);
         self.stats.received += 1;
@@ -582,6 +592,23 @@ mod tests {
         );
         assert!(link.buffer.stats().dropped > 0, "nothing was shed");
         assert_eq!(link.buffer.stats().lost, 0, "shedding is not loss");
+    }
+
+    #[test]
+    fn changing_the_range_clamps_the_live_target() {
+        let mut link = Link::new();
+        for index in 0..200 {
+            let frame = link.emit();
+            link.deliver(&frame, if index % 2 == 0 { 900_000 } else { 0 });
+            let _ = link.buffer.pop();
+        }
+        assert_eq!(link.buffer.target_ms(), 200);
+
+        link.buffer.set_range(40, 120);
+        assert_eq!(link.buffer.target_ms(), 120);
+
+        link.buffer.set_range(160, 400);
+        assert_eq!(link.buffer.target_ms(), 160);
     }
 
     #[test]

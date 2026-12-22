@@ -7,6 +7,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -25,6 +26,9 @@ fun QrScanner(modifier: Modifier = Modifier, onPaired: (Pairing) -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val executor = remember { Executors.newSingleThreadExecutor() }
     val reader = remember { QRCodeReader() }
+    DisposableEffect(executor) {
+        onDispose { executor.shutdown() }
+    }
 
     AndroidView(
         modifier = modifier,

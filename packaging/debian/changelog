@@ -1,0 +1,6 @@
+ausha (0.1.5-1) UNRELEASED; urgency=medium
+
+  * Source package that builds ausha and ausha-recv from the Rust workspace.
+    Intended for a PPA or OBS, not for the official Debian archive.
+
+ -- Aaxis-em <aashishadhikari693@gmail.com>  Tue, 22 Dec 2026 12:09:08 +0545

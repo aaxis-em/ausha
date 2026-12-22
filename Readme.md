@@ -5,6 +5,10 @@
 <h1 align="center">Ausha</h1>
 
 <p align="center">
+  Phone as headset for Linux — two-way audio over Wi-Fi.
+</p>
+
+<p align="center">
   Play your computer's sound on your phone — and use your phone as the
   computer's microphone.
 </p>
@@ -43,54 +47,50 @@ your call app as an input device named **Ausha (phone microphone)**.
 
 # Install
 
-> **Nothing is published yet.** There is no release, no AUR package and no
-> F-Droid listing so far, so for the moment build from source — the commands
-> below are what the first release will look like. See
-> [packaging/README.md](packaging/README.md) and
-> [fdroid/README.md](fdroid/README.md) for where that stands.
+Linux packages and the Android app are published. There is not yet an apt
+repository, a dnf repository, or an AUR package, so a Debian, Fedora or Arch
+machine does not get Ausha from `apt install ausha`, `dnf install ausha` or
+`paru -S ausha`. Download the file for your distribution from the
+[releases page](https://github.com/aaxis-em/ausha/releases), then install that
+file. Updates are the same: download the new release and install it again.
+
+The commands below use **0.1.5**. If a newer release is on the page, use those
+filenames instead.
 
 ## On the computer
 
 Debian, Ubuntu or Mint:
 
 ```bash
-sudo apt install ./ausha_0.1.0_amd64.deb
+sudo apt install ./ausha_0.1.5_amd64.deb
 ```
 
 Fedora, RHEL or openSUSE:
 
 ```bash
-sudo dnf install ./ausha-0.1.0-1.x86_64.rpm
+sudo dnf install ./ausha-0.1.5-1.x86_64.rpm
 ```
 
-Arch, from the [AUR](https://aur.archlinux.org/packages/ausha):
+Arch, or any other distribution — a static build that needs no libraries:
 
 ```bash
-paru -S ausha
-```
-
-Any other distribution — a static build that needs no libraries:
-
-```bash
-tar xf ausha-0.1.0-x86_64-linux-musl.tar.gz
-cd ausha-0.1.0-x86_64-linux-musl
+tar xf ausha-0.1.5-x86_64-linux-musl.tar.gz
+cd ausha-0.1.5-x86_64-linux-musl
 sudo ./install.sh                   # or: prefix=$HOME/.local ./install.sh
 ```
 
 There is an AppImage too, if you would rather not install anything:
 
 ```bash
-chmod +x ausha-0.1.0-x86_64.AppImage
-./ausha-0.1.0-x86_64.AppImage              # the sender
-./ausha-0.1.0-x86_64.AppImage recv --help  # the receiver
+chmod +x ausha-0.1.5-x86_64.AppImage
+./ausha-0.1.5-x86_64.AppImage              # the sender
+./ausha-0.1.5-x86_64.AppImage recv --help  # the receiver
 ```
 
-Downloads are on the [releases page](https://github.com/aaxis-em/ausha/releases).
-Either way you need **ffmpeg** built with libopus and **pactl** on the machine;
-the packages pull both in, the tarball and AppImage tell you if they are
-missing.
+You need **ffmpeg** built with libopus and **pactl** on the machine. The `.deb`
+and `.rpm` pull both in. The tarball and AppImage tell you if they are missing.
 
-Build from source, which needs Rust and cmake, and is the only route today:
+Build from source if you want a development binary. That needs Rust and cmake:
 
 ```bash
 cargo build --release
@@ -101,8 +101,10 @@ see [packaging/README.md](packaging/README.md).
 
 ## On the phone
 
-The Android app is in [`android/`](android/). Build it as [step 2
-below](#2-put-the-app-on-your-phone) describes.
+Install **Ausha** from
+[F-Droid](https://f-droid.org/packages/com.ausha.receiver/).
+
+To build the app yourself, see [step 2 below](#2-put-the-app-on-your-phone).
 
 ---
 
@@ -137,7 +139,10 @@ It prints a pairing code and a QR code. Leave it running.
 
 ## 2. Put the app on your phone
 
-Build it yourself:
+Install **Ausha** from
+[F-Droid](https://f-droid.org/packages/com.ausha.receiver/).
+
+To build it yourself:
 
 1. Open the `android/` folder in Android Studio.
 2. On the phone, turn on **USB debugging**, and plug it into the computer.
@@ -150,20 +155,34 @@ Or from the command line, which needs the Android SDK, the NDK and
 cd android && ./gradlew :app:installDebug
 ```
 
-> The app is packaged for **F-Droid** but not yet submitted; see
-> [fdroid/README.md](fdroid/README.md) for where that stands.
-
 ## 3. Connect
 
 Tap **Scan QR** in the app and point it at the code on your screen. Sound
 starts straight away.
 
-**For calls**, also turn on **Call mode** in the app, then pick **Ausha (phone
-microphone)** as the microphone in Zoom, Discord, Meet — whatever you are calling from.
+**For calls**, start the sender with `--uplink`, swipe to **Phone**
+in the app, then pick **Ausha (phone microphone)** as the microphone in Zoom,
+Discord, Meet — whatever you are calling from. Mute from the phone with
+**Mute**, or from the computer while the sender is running:
+
+```bash
+ausha mute
+ausha unmute
+```
+
+The capture device stays in the input list and produces silence. GNOME and KDE
+can bind the microphone-mute key to those commands — a custom shortcut for
+`XF86AudioMicMute` that runs `ausha mute`, and another that runs `ausha unmute`
+if the key does not toggle. Ausha does not grab keys itself.
 
 > **Use headphones on the phone for calls.** Speakerphone echo cancellation
 > has not been confirmed on real hardware yet, so without headphones the
 > person you are talking to may hear themselves.
+
+> **Bluetooth headphones on the phone add delay.** Ausha reaches the phone
+> over Wi-Fi. If the phone then plays through Bluetooth headphones, those
+> headphones add another 100–200 ms that Ausha cannot remove. Wired or
+> USB-C headphones keep the delay down.
 
 ## Or listen on another computer
 
@@ -172,6 +191,31 @@ No app needed. Use the address and code the sender printed:
 ```bash
 ausha-recv --host <ip> --token <code>
 ```
+
+## Remote desktop / Citrix
+
+If the call lives on a remote desktop — Citrix, RDP, or similar — run Ausha
+on the Linux machine in front of you, the one running the remote-desktop
+client. The phone talks to that local machine. Installing Ausha inside the
+remote session is often blocked, and the phone cannot sit on that remote
+desktop anyway.
+
+1. On the local machine, start the sender with `--uplink`.
+2. Pair the phone and swipe to **Phone**, as above.
+3. In the remote-desktop client, allow the session to play sound on this
+   computer and to use this computer's microphone. Company policy can turn
+   either of those off. On Citrix Workspace for Linux, also turn on
+   **Mic and Webcam** in Preferences; that option is off by default.
+4. Inside the session, pick **Ausha (phone microphone)** if that name
+   appears. Current Citrix Workspace for Linux shows local devices by name.
+   If the session only shows a generic redirected device such as
+   **Citrix HDX Audio**, set **Ausha (phone microphone)** as this computer's
+   default input first, then reconnect the session.
+5. Use headphones on the phone.
+
+Citrix (or the other client) then plays the remote call on this computer,
+Ausha sends that sound to the phone, and the phone's microphone goes back
+into the session.
 
 ---
 
@@ -182,6 +226,7 @@ On the computer, `ausha`:
 | Flag | What it does |
 |---|---|
 | `--uplink` | Also take the phone's microphone. Needed for call mode |
+| `mute` / `unmute` | Silence or restore that microphone on a sender that is already running |
 | `--virtual-sink` | Play audio only on the phone, not on this computer. Adds an output named **Ausha (phone speaker)** and makes it the default until the sender stops |
 | `--encrypt` | Encrypt the audio |
 | `--token <code>` | Reuse a pairing code instead of a new one each start |
@@ -223,6 +268,9 @@ On another computer, `ausha-recv`:
 - **[fdroid/README.md](fdroid/README.md)** — cutting a release of the Android
   app and publishing it on F-Droid.
 - Tests: `cargo test`.
+
+Recommended GitHub topics for this repository: `linux`, `android`, `headset`,
+`pulseaudio`, `pipewire`.
 
 ---
 

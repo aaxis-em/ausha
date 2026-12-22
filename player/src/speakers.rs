@@ -1,7 +1,10 @@
 //! Silences this machine's own speakers while any receiver is listening.
 
 use std::io;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::thread;
+use std::time::Duration;
 
 use crate::pactl;
 
@@ -23,9 +26,17 @@ pub fn restore() {
     }
 }
 
+/// A phone that changes call mode reconnects in well under a second, and a
+/// dropped link comes back the same way. Unmuting the moment the old session
+/// ends would play a burst of whatever the laptop is doing through the speakers.
+const UNMUTE_AFTER: Duration = Duration::from_millis(1500);
+
 pub struct Speakers {
     sink: String,
-    listeners: Mutex<usize>,
+    listeners: Arc<Mutex<usize>>,
+    /// Bumped whenever a receiver arrives or leaves, so a delayed unmute from
+    /// an earlier leave cannot fire after someone is listening again.
+    generation: Arc<AtomicU64>,
 }
 
 impl Speakers {
@@ -38,15 +49,18 @@ impl Speakers {
         let sink = capture_device.strip_suffix(".monitor")?;
         Some(Self {
             sink: sink.to_string(),
-            listeners: Mutex::new(0),
+            listeners: Arc::new(Mutex::new(0)),
+            generation: Arc::new(AtomicU64::new(0)),
         })
     }
 
     /// Mutes the sink when the first receiver arrives. The mute lasts until the
-    /// last returned guard is dropped.
+    /// last returned guard is dropped, plus a short hold so a reconnect does
+    /// not unmute in the gap.
     pub fn listen(&self) -> Listening<'_> {
         let mut listeners = lock(&self.listeners);
         *listeners += 1;
+        self.generation.fetch_add(1, Ordering::Relaxed);
         if *listeners == 1 {
             self.mute();
         }
@@ -73,9 +87,19 @@ impl Speakers {
     fn leave(&self) {
         let mut listeners = lock(&self.listeners);
         *listeners -= 1;
-        if *listeners == 0 {
-            restore();
+        if *listeners != 0 {
+            return;
         }
+        let generation = self.generation.fetch_add(1, Ordering::Relaxed) + 1;
+        drop(listeners);
+        let count = Arc::clone(&self.listeners);
+        let current = Arc::clone(&self.generation);
+        thread::spawn(move || {
+            thread::sleep(UNMUTE_AFTER);
+            if current.load(Ordering::Relaxed) == generation && *lock(&count) == 0 {
+                restore();
+            }
+        });
     }
 }
 

@@ -12,7 +12,7 @@ pub use ausha_core::protocol::{StreamParams, UplinkParams};
 pub use uplink::Uplink;
 
 use std::io;
-use std::net::UdpSocket;
+use std::net::{TcpStream, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
@@ -21,6 +21,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use ausha_core::crypto::{Direction, Opener};
 use ausha_core::pipeline::Pipeline;
+use ausha_core::protocol::ClientMessage;
 
 pub struct Config {
     pub host: String,
@@ -69,6 +70,7 @@ pub struct Client {
     monitor: Monitor,
     params: StreamParams,
     uplink: Option<Uplink>,
+    control: Arc<Mutex<TcpStream>>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -105,6 +107,7 @@ impl Client {
             })
             .transpose()?;
 
+        let control = session.writer();
         let monitor = Monitor {
             stats: Arc::new(Mutex::new(pipeline.stats())),
             running: Arc::new(AtomicBool::new(true)),
@@ -133,8 +136,16 @@ impl Client {
             monitor,
             params,
             uplink,
+            control,
             threads,
         })
+    }
+
+    /// Tells the sender to silence or restore the microphone. The capture
+    /// thread should also stop sending the room; this message is what lets
+    /// the desktop indicator match.
+    pub fn set_muted(&self, on: bool) -> io::Result<()> {
+        session::send(&self.control, &ClientMessage::Mute { on })
     }
 
     /// The uplink, once the sender has granted one. `None` means this client is
@@ -178,6 +189,12 @@ impl Client {
 
     pub fn stats(&self) -> Stats {
         self.pipeline.stats()
+    }
+
+    /// Changes the playback buffer preset. Call from the same thread as
+    /// [`fill`](Self::fill): the pipeline is owned there.
+    pub fn set_latency(&mut self, latency: Latency) {
+        self.pipeline.set_latency(latency);
     }
 }
 

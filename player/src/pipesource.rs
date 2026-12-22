@@ -169,6 +169,11 @@ fn unload_module(module: &str) {
         .status();
 }
 
+/// Matches the desktop microphone indicator to whether Ausha is passing audio.
+pub fn set_muted(name: &str, muted: bool) -> io::Result<()> {
+    crate::pactl::run(&["set-source-mute", name, if muted { "1" } else { "0" }]).map(drop)
+}
+
 /// Opened read-write so that `open` does not block waiting for a reader, and
 /// non-blocking so that `write` does not block waiting for one either.
 fn open_fifo(path: &Path) -> io::Result<File> {
