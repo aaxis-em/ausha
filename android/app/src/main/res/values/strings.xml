@@ -1,3 +1,92 @@
 <resources>
     <string name="app_name">Ausha</string>
+
+    <string name="screen_connect">Connect</string>
+    <string name="screen_streamer">Streamer</string>
+    <string name="screen_phone">Phone</string>
+
+    <string name="status_not_connected">Not connected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_playing">Playing</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_failed">Failed: %1$s</string>
+    <string name="status_failed_unknown">unknown</string>
+    <string name="status_on_call">On a call</string>
+    <string name="status_on_call_muted">On a call (muted)</string>
+    <string name="status_connecting_call">Connecting call…</string>
+
+    <string name="senders_on_network">Senders on this network</string>
+    <string name="sender_address_port">%1$s:%2$d</string>
+    <string name="sender_address">Sender address</string>
+    <string name="port">Port</string>
+    <string name="pairing_token">Pairing token</string>
+    <string name="connect">Connect</string>
+    <string name="scan_qr">Scan QR</string>
+    <string name="scan_qr_description">Scan pairing QR code</string>
+    <string name="cancel">Cancel</string>
+    <string name="cancel_scan_description">Cancel QR scan</string>
+    <string name="camera_permission_needed">Camera permission is needed to scan the pairing code</string>
+    <string name="last_pairing">Last pairing is filled in. Connect, or pick another sender.</string>
+
+    <string name="stop">Stop</string>
+    <string name="stop_description">Stop streaming</string>
+    <string name="end_call">End</string>
+    <string name="end_call_description">End call</string>
+    <string name="mode_swipe_hint">Swipe to switch Streamer and Phone</string>
+
+    <string name="latency">Latency</string>
+    <string name="latency_low">Low</string>
+    <string name="latency_balanced">Balanced</string>
+    <string name="latency_stable">Stable</string>
+    <string name="latency_low_hint">Least delay. Best on a quiet network.</string>
+    <string name="latency_balanced_hint">Default. Absorbs ordinary WiFi loss.</string>
+    <string name="latency_stable_hint">Deepest buffer. For a weak signal.</string>
+
+    <string name="details">Details</string>
+    <string name="details_show_description">Show stream details</string>
+    <string name="details_hide_description">Hide stream details</string>
+    <string name="help">Help</string>
+    <string name="help_show_description">Show call help</string>
+    <string name="help_hide_description">Hide call help</string>
+    <string name="section_show">Show</string>
+    <string name="section_hide">Hide</string>
+    <string name="stat_latency">Latency</string>
+    <string name="stat_buffer">Buffer</string>
+    <string name="stat_jitter">Jitter</string>
+    <string name="stat_loss">Loss</string>
+    <string name="stat_fec">Recovered by FEC</string>
+    <string name="stat_concealed">Concealed</string>
+    <string name="stat_underruns">Underruns</string>
+    <string name="stat_clock">Clock correction</string>
+    <string name="stat_ms">%1$.0f ms</string>
+    <string name="stat_ms_one_decimal">%1$.1f ms</string>
+    <string name="stat_buffer_value">%1$d / %2$d ms</string>
+    <string name="stat_loss_value">%1$.2f%%</string>
+    <string name="stat_clock_value">%1$.4f</string>
+
+    <string name="phone_pick_input">On the computer, pick Ausha (phone microphone) as the input in your call app.</string>
+    <string name="phone_headphones_warning">Use headphones on the phone. Speakerphone echo cancellation is not confirmed on real hardware, so without headphones the other person may hear themselves.</string>
+    <string name="phone_needs_microphone">Needs permission to use the microphone.</string>
+    <string name="phone_grant_microphone">Allow microphone</string>
+    <string name="phone_quality_note">Sound quality drops while the phone is the microphone.</string>
+    <string name="phone_muted">Microphone muted. The computer hears silence until you unmute.</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="mute_description">Mute the phone microphone</string>
+    <string name="unmute_description">Unmute the phone microphone</string>
+
+    <string name="notification_channel">Playback</string>
+    <string name="notification_pause">Pause</string>
+    <string name="notification_play">Play</string>
+    <string name="notification_stop">Stop</string>
+    <string name="notification_call_mode">Call mode with %1$s</string>
+    <string name="notification_call_mode_muted">Call mode with %1$s (muted)</string>
+    <string name="notification_streaming">Streaming from %1$s</string>
+    <string name="notification_connecting">Connecting to %1$s…</string>
+    <string name="notification_failed">Playback failed</string>
+    <string name="notification_paused">Paused</string>
+    <string name="notification_not_streaming">Not streaming</string>
+    <string name="notification_not_connected">Not connected</string>
+
+    <string name="app_mark_description">Ausha</string>
 </resources>

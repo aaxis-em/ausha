@@ -79,6 +79,10 @@ class AudioEngine(
 
     val isMuted: Boolean get() = muted.get()
 
+    /** Safe to call from the UI: this engine still publishes stats from the audio thread. */
+    fun snapshotStats(): Stats = stats
+
+
     /**
      * Stops sending the room. Capture keeps running so the device clock stays
      * paced; the frames that go out are silence, and the sender is told so it
