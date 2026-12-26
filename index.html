@@ -4,63 +4,197 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Ausha — phone as headset for Linux</title>
+<title>Ausha — Play Linux Audio on Phone &amp; Use as Mic over Wi-Fi</title>
 
 <meta
   name="description"
-  content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: play computer sound on your phone and send the phone mic back for calls."
+  content="Stream Linux computer audio to your Android phone over local Wi-Fi and send your phone mic back for calls. Open-source wireless headset with auto virtual mic."
 >
 
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 
 <link rel="canonical" href="https://aaxis-em.github.io/ausha/">
 
 <meta name="theme-color" content="#08080b">
 
 <link rel="icon" href="assets/ausha.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/ausha-icon.png">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Ausha">
-<meta property="og:title" content="Ausha — phone as headset for Linux">
-<meta property="og:description" content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: computer sound to the phone, phone mic back for calls.">
+<meta property="og:title" content="Ausha — Play Linux Audio on Phone &amp; Use as Mic over Wi-Fi">
+<meta property="og:description" content="Stream Linux computer audio to your Android phone over local Wi-Fi and send your phone mic back for calls. Open-source wireless headset with auto virtual mic.">
 <meta property="og:url" content="https://aaxis-em.github.io/ausha/">
 <meta property="og:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
+<meta property="og:image:alt" content="Ausha wireless audio icon">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ausha — phone as headset for Linux">
-<meta name="twitter:description" content="Ausha — phone as headset for Linux. Two-way audio over Wi-Fi: computer sound to the phone, phone mic back for calls.">
+<meta name="twitter:title" content="Ausha — Play Linux Audio on Phone &amp; Use as Mic over Wi-Fi">
+<meta name="twitter:description" content="Stream Linux computer audio to your Android phone over local Wi-Fi and send your phone mic back for calls.">
 <meta name="twitter:image" content="https://aaxis-em.github.io/ausha/assets/ausha-icon.png">
 
 <!-- Structured data -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Ausha",
-  "alternateName": "Ausha — phone as headset for Linux",
-  "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Linux, Android",
-  "description": "Ausha — phone as headset for Linux. Open-source two-way audio over local Wi-Fi: computer sound to an Android phone, and the phone microphone back to the computer for calls.",
-  "featureList": [
-    "Stream Linux PC audio to Android over local Wi-Fi",
-    "Two-way call mode using Android phone as a PC microphone",
-    "Automatic virtual microphone and speaker creation on Linux",
-    "QR code pairing on local network with no cloud or internet required",
-    "Open-source Rust sender and F-Droid Android app"
-  ],
-  "url": "https://aaxis-em.github.io/ausha/",
-  "downloadUrl": "https://f-droid.org/en/packages/com.ausha.receiver/",
-  "isAccessibleForFree": true,
-  "license": "https://github.com/aaxis-em/ausha"
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Ausha",
+      "alternateName": "Ausha — phone as headset for Linux",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Linux, Android",
+      "softwareVersion": "0.1.6",
+      "description": "Open-source two-way audio over local Wi-Fi. Stream Linux computer sound to an Android phone, and send the phone microphone back to the computer for calls.",
+      "featureList": [
+        "Stream Linux PC audio to Android over local Wi-Fi",
+        "Two-way call mode using Android phone as a PC microphone",
+        "Automatic virtual microphone and speaker creation on Linux",
+        "QR code pairing on local network with no cloud or internet required",
+        "Open-source Rust sender and F-Droid Android app"
+      ],
+      "url": "https://aaxis-em.github.io/ausha/",
+      "downloadUrl": "https://f-droid.org/en/packages/com.ausha.receiver/",
+      "installUrl": "https://github.com/aaxis-em/ausha/releases",
+      "image": "https://aaxis-em.github.io/ausha/assets/ausha-icon.png",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "codeRepository": "https://github.com/aaxis-em/ausha",
+      "author": {
+        "@type": "Person",
+        "name": "Aaxis-em",
+        "url": "https://github.com/aaxis-em"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How can I play computer audio on my phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use Ausha to stream audio from a Linux computer to an Android phone over your local Wi-Fi network. Start the sender on your computer, scan its QR code with the Android app, and listen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use my phone as a wireless speaker for my PC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Ausha lets you use your Android phone as a speaker for your Linux computer over local Wi-Fi without Bluetooth or USB."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Ausha require an internet connection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Ausha streams audio only on your local network. No audio leaves your Wi-Fi network."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Ausha work with Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The Ausha sender runs on Linux, captures system audio with ffmpeg, and streams it to connected listeners."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use my phone as both a speaker and a microphone at the same time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. In call mode, your computer audio streams to your phone while your phone microphone streams back to your computer over Wi-Fi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use my phone as a microphone for my PC without manual PulseAudio setup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Start Ausha with --uplink to create an input device named Ausha (phone microphone) automatically. Swipe to Phone in the Android app and select that device in your call app."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is Ausha different from AudioRelay, Audio Share, or WO Mic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Audio Share streams only one way, and WO Mic sends only the microphone. AudioRelay is closed-source and needs manual virtual-sink setup on Linux. Ausha is open source, on F-Droid, and provides two-way speaker and microphone audio automatically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Bluetooth or USB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Ausha works over local Wi-Fi. Both devices must be on the same local network."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Ausha with Citrix or another remote desktop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Run Ausha with --uplink on the local Linux computer that runs the remote-desktop client, pair your phone, and allow local audio and microphone redirection in the client."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Ausha open source?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The source code is on GitHub under GPL-3.0-or-later, and the Android app is on F-Droid."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Darker+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Darker+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Darker+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+
 <style>
+/* Metric-matched fallbacks prevent layout shift (CLS) when web fonts swap in */
+@font-face {
+  font-family: "Darker Grotesque Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  size-adjust: 86%;
+  ascent-override: 92%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  size-adjust: 100%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("DejaVu Sans Mono"), local("Liberation Mono"), local("Courier New");
+  size-adjust: 98%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ink: #08080b;
   --ink-deep: #000000;
@@ -74,15 +208,23 @@
   --good: #86c39b;
   --warn: #d7a15f;
 
-  --display: "Darker Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --display: "Darker Grotesque", "Darker Grotesque Fallback", "Helvetica Neue", Arial, sans-serif;
+  --body: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
 
   --page: 1080px;
-  --gutter: 28px;
+  --gutter: clamp(16px, 3.5vw, 28px);
 }
 
 * { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 
 body {
   margin: 0;
@@ -92,6 +234,24 @@ body {
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--paper);
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+  border-radius: 6px;
 }
 
 .wrap {
@@ -120,9 +280,9 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
 
 .hero .tagline-sub {
   font-family: var(--body);
-  font-size: 1rem;
+  font-size: clamp(0.95rem, 2vw, 1.05rem);
   color: var(--paper-3);
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-style: italic;
 }
 
@@ -132,19 +292,21 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 .primary-button, .secondary-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
+  min-height: 44px;
   padding: 10px 22px;
   border-radius: 8px;
   font-family: var(--body);
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, border-color 0.15s;
 }
 .primary-button {
   background: var(--paper);
@@ -163,8 +325,8 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
 .masthead {
   position: sticky;
   top: 0;
-  z-index: 10;
-  background: rgba(8, 8, 11, 0.82);
+  z-index: 20;
+  background: rgba(8, 8, 11, 0.88);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -172,7 +334,14 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 58px;
+  min-height: 58px;
+  position: relative;
+}
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
 }
 .tile {
   display: grid;
@@ -192,14 +361,65 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   color: var(--paper);
   line-height: 1;
 }
-.masthead nav {
+.masthead nav.desktop-nav {
   margin-left: auto;
   display: flex;
-  gap: 22px;
+  align-items: center;
+  gap: 20px;
   font-size: 14px;
 }
-.masthead nav a { color: var(--paper-3); text-decoration: none; }
-.masthead nav a:hover { color: var(--paper); }
+.masthead nav.desktop-nav a {
+  color: var(--paper-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.masthead nav.desktop-nav a:hover { color: var(--paper); }
+
+.mobile-nav {
+  display: none;
+  margin-left: auto;
+}
+.mobile-nav summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.mobile-nav summary::-webkit-details-marker { display: none; }
+.mobile-nav-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 10px var(--gutter) 16px;
+  display: grid;
+  gap: 2px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+}
+.mobile-nav-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+  color: var(--paper-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 15px;
+}
+.mobile-nav-panel a:last-child { border-bottom: none; }
+.mobile-nav-panel a:hover { color: var(--paper); }
 
 /* ---------- hero ---------- */
 
@@ -207,7 +427,7 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--line-soft);
-  padding: 92px 0 76px;
+  padding: clamp(52px, 8vw, 92px) 0 clamp(46px, 7vw, 76px);
 }
 .rings {
   position: absolute;
@@ -237,25 +457,25 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
 .hero .wrap { position: relative; }
 .hero h1 {
   font-family: var(--display);
-  font-size: clamp(3.4rem, 9vw, 5.6rem);
+  font-size: clamp(2.35rem, 7.5vw, 5.2rem);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 0.96;
   letter-spacing: -0.025em;
-  margin: 18px 0 0;
-  max-width: 17ch;
+  margin: 16px 0 0;
+  max-width: 18ch;
 }
 .hero p.lede {
-  font-size: 1.2rem;
-  line-height: 1.5;
-  max-width: 46ch;
-  margin: 22px 0 0;
+  font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+  line-height: 1.55;
+  max-width: 48ch;
+  margin: 20px 0 0;
   color: var(--paper-2);
 }
 .spec {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 10px;
-  margin-top: 30px;
+  margin-top: 26px;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--paper-3);
@@ -268,14 +488,15 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
 
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
   gap: 14px;
-  margin-top: 40px;
+  margin-top: 36px;
 }
 
 /* ---------- terminal ---------- */
 
 .term {
+  min-width: 0;
   background: var(--ink-deep);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -298,6 +519,7 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
   margin: 0;
   padding: 14px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.75;
@@ -308,27 +530,32 @@ h1, h2, h3 { color: var(--paper); text-wrap: balance; margin: 0; }
 
 /* ---------- sections ---------- */
 
-section { padding: 74px 0; border-bottom: 1px solid var(--line-soft); }
+section {
+  padding: clamp(48px, 7vw, 74px) 0;
+  border-bottom: 1px solid var(--line-soft);
+  scroll-margin-top: 72px;
+}
 section h2 {
   font-family: var(--display);
-  font-size: clamp(2.1rem, 4.4vw, 2.9rem);
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.02em;
   margin: 10px 0 0;
 }
 section > .wrap > p { max-width: 66ch; }
-.section-intro { margin-top: 18px; font-size: 1.05rem; }
+.section-intro { margin-top: 16px; font-size: clamp(0.98rem, 1.8vw, 1.05rem); }
 
 .prose-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 30px 48px;
-  margin-top: 34px;
+  gap: 28px 48px;
+  margin-top: 32px;
 }
+.prose-cols > div { min-width: 0; }
 .prose-cols h3 {
   font-family: var(--body);
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -337,18 +564,25 @@ section > .wrap > p { max-width: 66ch; }
 /* ---------- diagram ---------- */
 
 .diagram {
-  margin-top: 38px;
+  margin-top: 34px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 4px;
 }
-.diagram svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  min-width: 520px;
+  height: auto;
+}
 
 /* ---------- steps ---------- */
 
-.steps { margin-top: 38px; display: grid; gap: 26px; }
+.steps { margin-top: 34px; display: grid; gap: 26px; }
 .step {
   display: grid;
-  grid-template-columns: 40px 1fr;
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 4px 20px;
   align-items: baseline;
 }
@@ -362,14 +596,14 @@ section > .wrap > p { max-width: 66ch; }
 }
 .step h3 {
   font-family: var(--display);
-  font-size: 1.75rem;
+  font-size: clamp(1.45rem, 3vw, 1.75rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: -0.015em;
   border-top: 1px solid var(--line);
   padding-top: 6px;
 }
-.step .detail { grid-column: 2; }
+.step .detail { grid-column: 2; min-width: 0; }
 .step .detail p { margin: 8px 0 0; max-width: 62ch; font-size: 0.96rem; }
 .step .detail .term { margin-top: 14px; }
 
@@ -385,26 +619,13 @@ section > .wrap > p { max-width: 66ch; }
 }
 .note strong { color: var(--paper); font-weight: 600; }
 
-/* ---------- readout legend ---------- */
-
-.legend {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0 40px;
-}
-.legend div { border-top: 1px solid var(--line-soft); padding: 14px 0; }
-.legend dt {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  color: var(--paper);
-  font-weight: 500;
-}
-.legend dd { margin: 5px 0 0; font-size: 0.88rem; color: var(--paper-3); line-height: 1.5; }
-
 /* ---------- tables ---------- */
 
-.tablewrap { margin-top: 30px; overflow-x: auto; }
+.tablewrap {
+  margin-top: 28px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 table { border-collapse: collapse; width: 100%; min-width: 460px; font-size: 0.93rem; }
 th, td { text-align: left; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
 th {
@@ -424,20 +645,35 @@ td code, p code, li code, dd code { font-family: var(--mono); font-size: 0.88em;
 
 /* ---------- faults ---------- */
 
-.faults { margin-top: 32px; display: grid; gap: 1px; background: var(--line-soft); border-radius: 10px; overflow: hidden; }
-.fault { background: var(--ink); padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.faults {
+  margin-top: 28px;
+  display: grid;
+  gap: 1px;
+  background: var(--line-soft);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fault {
+  min-width: 0;
+  background: var(--ink);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
 .fault h3 { font-family: var(--body); font-size: 0.95rem; font-weight: 600; }
 .fault p { margin: 0; font-size: 0.92rem; color: var(--paper-3); max-width: 66ch; }
 
 /* accordion faults (FAQ) */
-.fault-accordion { background: var(--ink); }
+.fault-accordion { background: var(--ink); min-width: 0; }
 .fault-accordion summary {
   list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px;
+  min-height: 52px;
+  padding: 16px 20px;
   cursor: pointer;
   font-family: var(--body);
   font-size: 0.95rem;
@@ -461,11 +697,10 @@ td code, p code, li code, dd code { font-family: var(--mono); font-size: 0.88em;
 .fault-accordion[open] summary::after { transform: rotate(180deg); }
 .fault-accordion[open] summary { background: var(--surface); }
 .fault-accordion .fault-body {
-  padding: 0 22px 18px;
+  padding: 16px 20px 18px;
   font-size: 0.92rem;
   color: var(--paper-3);
   border-top: 1px solid var(--line-soft);
-  padding-top: 16px;
 }
 .fault-accordion .fault-body p { margin: 0; max-width: 66ch; }
 .fault-accordion .fault-body p + p { margin-top: 10px; }
@@ -481,58 +716,92 @@ td code, p code, li code, dd code { font-family: var(--mono); font-size: 0.88em;
   font-size: 12.5px;
   color: var(--paper);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ---------- footer ---------- */
 
-footer { padding: 46px 0 60px; }
+footer { padding: 42px 0 56px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
 footer p { margin: 0; font-size: 0.88rem; color: var(--paper-3); }
-footer nav { margin-left: auto; display: flex; gap: 20px; font-size: 0.88rem; }
-footer nav a { color: var(--paper-3); text-decoration: none; }
+footer nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 12px 20px; font-size: 0.88rem; }
+footer nav a { color: var(--paper-3); text-decoration: none; padding: 4px 0; }
 footer nav a:hover { color: var(--paper); }
 
-@media (max-width: 640px) {
-  :root { --gutter: 20px; }
-  .hero { padding: 62px 0 56px; }
-  section { padding: 56px 0; }
-  .step { grid-template-columns: 1fr; }
+/* ---------- responsive breakpoints ---------- */
+
+@media (max-width: 860px) {
+  .masthead nav.desktop-nav { display: none; }
+  .mobile-nav { display: block; }
+}
+
+@media (max-width: 680px) {
+  .step { grid-template-columns: minmax(0, 1fr); }
   .step .n { border-top: none; padding-top: 0; }
   .step h3 { border-top: none; padding-top: 0; }
   .step .detail { grid-column: 1; }
-  .prose-cols { grid-template-columns: minmax(0, 1fr); }
-  .masthead nav { gap: 16px; }
+  .prose-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  footer nav { margin-left: 0; width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .hero-actions a { width: 100%; }
+  .fault, .fault-accordion summary, .fault-accordion .fault-body { padding-left: 16px; padding-right: 16px; }
 }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ausha-logo" viewBox="0 0 24 24" fill="none">
+      <g transform="translate(-10.9565 -8.3478) scale(0.521739)">
+        <path d="M43.24 44.66L29.63 60.35C29.07 61 29.53 62.01 30.39 62.01H57.61C58.47 62.01 58.93 61 58.37 60.35L44.76 44.66C44.6662 44.5518 44.5503 44.465 44.42 44.4055C44.2897 44.346 44.1482 44.3152 44.005 44.3152C43.8618 44.3152 43.7203 44.346 43.59 44.4055C43.4597 44.465 43.3438 44.5518 43.25 44.66H43.24Z" fill="currentColor"/>
+        <path d="M36 39C36 34.59 39.59 31 44 31C48.41 31 52 34.59 52 39C52 41.64 50.71 43.97 48.74 45.43L50.38 47.32C52.88 45.4 54.5 42.39 54.5 38.99C54.5 33.19 49.8 28.49 44 28.49C38.2 28.49 33.5 33.19 33.5 38.99C33.5 42.39 35.12 45.4 37.62 47.32L39.26 45.43C37.29 43.97 36 41.64 36 39Z" fill="currentColor"/>
+        <path d="M30 39C30 31.28 36.28 25 44 25C51.72 25 58 31.28 58 39C58 43.44 55.91 47.4 52.67 49.97L54.32 51.87C58.09 48.85 60.5 44.21 60.5 39.01C60.5 29.9 53.11 22.51 44 22.51C34.89 22.51 27.5 29.89 27.5 39C27.5 44.21 29.92 48.84 33.68 51.86L35.33 49.96C32.09 47.39 30 43.44 30 38.99V39Z" fill="currentColor"/>
+        <path d="M23.5 39C23.5 27.7 32.7 18.5 44 18.5C55.3 18.5 64.5 27.7 64.5 39C64.5 45.4 61.55 51.12 56.94 54.88L58.59 56.78C63.73 52.56 67 46.16 67 39C67 26.3 56.7 16 44 16C31.3 16 21 26.3 21 39C21 46.17 24.28 52.56 29.41 56.78L31.06 54.88C26.45 51.12 23.5 45.4 23.5 39Z" fill="currentColor"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="masthead">
   <div class="wrap">
-    <span class="tile" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g transform="translate(-10.9565 -8.3478) scale(0.521739)">
-          <path d="M43.24 44.66L29.63 60.35C29.07 61 29.53 62.01 30.39 62.01H57.61C58.47 62.01 58.93 61 58.37 60.35L44.76 44.66C44.6662 44.5518 44.5503 44.465 44.42 44.4055C44.2897 44.346 44.1482 44.3152 44.005 44.3152C43.8618 44.3152 43.7203 44.346 43.59 44.4055C43.4597 44.465 43.3438 44.5518 43.25 44.66H43.24Z" fill="currentColor"/>
-          <path d="M36 39C36 34.59 39.59 31 44 31C48.41 31 52 34.59 52 39C52 41.64 50.71 43.97 48.74 45.43L50.38 47.32C52.88 45.4 54.5 42.39 54.5 38.99C54.5 33.19 49.8 28.49 44 28.49C38.2 28.49 33.5 33.19 33.5 38.99C33.5 42.39 35.12 45.4 37.62 47.32L39.26 45.43C37.29 43.97 36 41.64 36 39Z" fill="currentColor"/>
-          <path d="M30 39C30 31.28 36.28 25 44 25C51.72 25 58 31.28 58 39C58 43.44 55.91 47.4 52.67 49.97L54.32 51.87C58.09 48.85 60.5 44.21 60.5 39.01C60.5 29.9 53.11 22.51 44 22.51C34.89 22.51 27.5 29.89 27.5 39C27.5 44.21 29.92 48.84 33.68 51.86L35.33 49.96C32.09 47.39 30 43.44 30 38.99V39Z" fill="currentColor"/>
-          <path d="M23.5 39C23.5 27.7 32.7 18.5 44 18.5C55.3 18.5 64.5 27.7 64.5 39C64.5 45.4 61.55 51.12 56.94 54.88L58.59 56.78C63.73 52.56 67 46.16 67 39C67 26.3 56.7 16 44 16C31.3 16 21 26.3 21 39C21 46.17 24.28 52.56 29.41 56.78L31.06 54.88C26.45 51.12 23.5 45.4 23.5 39Z" fill="currentColor"/>
-        </g>
-      </svg>
-    </span>
-    <span class="wordmark">ausha</span>
-    <nav>
+    <a class="brand-link" href="#main" aria-label="Ausha home">
+      <span class="tile" aria-hidden="true">
+        <svg width="24" height="24"><use href="#ausha-logo"/></svg>
+      </span>
+      <span class="wordmark">ausha</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
       <a href="#play-computer-audio">How it works</a>
-      <a href="#what">What it is</a>
+      <a href="#what">What it does</a>
       <a href="#install">Install</a>
       <a href="#use">Use</a>
       <a href="#remote">Remote desktop</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/aaxis-em/ausha">GitHub</a>
     </nav>
+
+    <details class="mobile-nav" id="mobile-nav">
+      <summary aria-label="Open navigation menu">Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+        <a href="#play-computer-audio">How it works</a>
+        <a href="#what">What it does</a>
+        <a href="#install">Install</a>
+        <a href="#use">Use</a>
+        <a href="#remote">Remote desktop</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/aaxis-em/ausha">GitHub</a>
+      </nav>
+    </details>
   </div>
 </header>
 
-<main>
+<main id="main">
 
 <div class="hero">
   <div class="rings" aria-hidden="true">
@@ -546,12 +815,12 @@ footer nav a:hover { color: var(--paper); }
   <div class="wrap">
     <p class="eyebrow">Ausha — phone as headset for Linux</p>
     <h1>Play Computer Audio on Your Phone — and Use It as Your Mic</h1>
-    <p class="tagline-sub">Your phone as a wireless speaker and microphone for your Linux PC.</p>
+    <p class="tagline-sub">Use your Android phone as a wireless speaker and microphone for your Linux PC.</p>
     <p class="lede">
-      Most audio-streaming apps only go one way. Ausha plays whatever your
-      computer is playing on your phone over Wi-Fi — and in call mode, sends
-      your phone's microphone straight back to your PC as a ready-to-use
-      input device.
+      Most audio apps stream in one direction only. Ausha sends Linux
+      computer audio to your Android phone over local Wi-Fi. In call mode,
+      it also sends your phone microphone back to your computer as an input
+      device.
     </p>
     <div class="spec">
       <span>speaker + mic (two-way)</span>
@@ -581,90 +850,83 @@ footer nav a:hover { color: var(--paper); }
 
 <section id="play-computer-audio">
   <div class="wrap">
-
-    <p class="eyebrow">The problem</p>
-
-    <h2>How to play computer audio on your phone</h2>
+    <p class="eyebrow">How it works</p>
+    <h2>Play computer audio on your phone</h2>
 
     <p class="section-intro">
-      Want to hear your computer's audio through your phone?
-      Ausha streams PC audio to Android over your local Wi-Fi
-      network — no internet, no cloud relay, no Bluetooth pairing.
+      Ausha streams Linux PC audio to your Android phone over your local
+      Wi-Fi network. It does not use the internet, a cloud server, or
+      Bluetooth.
     </p>
 
     <div class="prose-cols">
-
       <div>
-        <h3>1. Start audio streaming on your PC</h3>
+        <h3>1. Start the sender on your computer</h3>
         <p>
-          Install the Ausha sender on your Linux computer, then run it.
-          It captures whatever the computer is already playing and
-          makes it available to connected devices on the same network.
+          Install Ausha on your Linux computer and run it. The sender captures
+          system audio and shares it on your local network.
         </p>
       </div>
 
       <div>
         <h3>2. Connect your Android phone</h3>
         <p>
-          Install the Ausha app from
-          <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>,
-          open it and tap <strong>Scan QR</strong>. Point your camera at the
-          QR code printed by the sender on your computer.
+          Install Ausha from
+          <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
+          Open the app, tap <strong>Scan QR</strong>, and scan the QR code
+          shown on your computer.
         </p>
       </div>
 
       <div>
-        <h3>3. Listen through your phone</h3>
+        <h3>3. Listen on your phone</h3>
         <p>
-          Once connected, your computer's audio — music, video, calls —
-          plays through your Android phone's speaker or headphones.
+          Music, video, and call audio from your computer play through your
+          phone speaker or wired headphones.
         </p>
       </div>
 
       <div>
-        <h3>4. Use two-way audio for calls</h3>
+        <h3>4. Send your phone microphone back</h3>
         <p>
-          Swipe to Phone to send your phone's microphone audio back to
-          your computer. Your call app sees it as an input device named
+          Swipe to <strong>Phone</strong> in the app to send microphone audio
+          to your computer. Your call app detects it as
           <strong>Ausha (phone microphone)</strong>.
         </p>
       </div>
-
     </div>
 
     <p class="section-intro">
-      Ausha uses your local network only. Both devices must be on the same
-      Wi-Fi (or a network that allows device-to-device communication).
-      No audio leaves your home network.
+      Both devices must connect to the same Wi-Fi network that permits
+      device-to-device traffic. No audio leaves your local network.
     </p>
-
   </div>
 </section>
 
 <section id="what">
   <div class="wrap">
-    <p class="eyebrow">What it is</p>
-    <h2>Two things it does.</h2>
+    <p class="eyebrow">What it does</p>
+    <h2>Two modes in one app.</h2>
 
     <div class="prose-cols" style="margin-top: 26px;">
       <div>
-        <h3>Listen</h3>
+        <h3>Listen mode</h3>
         <p>
-          Whatever your computer is playing — music, a video, a call — comes
-          out of your phone, or another computer, on the same WiFi.
+          Audio from your Linux computer plays on your Android phone or on
+          another computer on the same Wi-Fi network.
         </p>
       </div>
       <div>
         <h3>Call mode</h3>
         <p>
-          Your phone's microphone goes back the other way, so the phone becomes
-          a wireless headset for a call you take on the computer.
+          Your phone microphone sends your voice back to the computer. Your
+          phone works as a wireless headset for computer calls.
         </p>
       </div>
     </div>
 
     <div class="diagram">
-      <svg viewBox="0 0 880 210" role="img" aria-label="Sound travels from your computer to your phone. In call mode your voice travels from the phone's microphone back to the computer. Both over the same WiFi.">
+      <svg viewBox="0 0 880 210" role="img" aria-label="Audio travels from your computer to your phone. In call mode, your voice travels from the phone microphone back to the computer over the same Wi-Fi network.">
         <defs>
           <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#948a8d"/>
@@ -696,17 +958,16 @@ footer nav a:hover { color: var(--paper); }
         </g>
         <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="#948a8d" text-anchor="middle">
           <text x="440" y="150">call mode only</text>
-          <text x="440" y="186">same WiFi</text>
+          <text x="440" y="186">same Wi-Fi</text>
         </g>
       </svg>
     </div>
 
     <p class="section-intro">
-      The computer captures what it is already playing and sends it to the
-      phone. In call mode the phone sends its microphone back, and the computer
-      automatically exposes it to Zoom, Discord, or Meet as
-      <strong>Ausha (phone microphone)</strong> — no manual PulseAudio or
-      PipeWire virtual sink setup required.
+      In call mode, the Linux sender creates
+      <strong>Ausha (phone microphone)</strong> automatically. You do not
+      need manual PulseAudio or PipeWire virtual-sink commands to use it in
+      Zoom, Discord, or Google Meet.
     </p>
 
     <div class="tablewrap">
@@ -759,29 +1020,29 @@ footer nav a:hover { color: var(--paper); }
 <section id="install">
   <div class="wrap">
     <p class="eyebrow">Install</p>
-    <h2>Packages, then the phone app.</h2>
+    <h2>Install on Linux and Android.</h2>
 
     <p class="section-intro">
-      Linux packages and the Android app are published. Ubuntu 26.04,
-      Ubuntu 26.10, Debian Testing, Fedora 44 and Fedora 45 can install
-      from the
-      <a href="https://build.opensuse.org/project/show/home:aaxis0em:ausha">Open Build Service repositories</a>.
-      Ubuntu 24.04, Debian 13, Mint, RHEL, openSUSE and Arch still install
-      a downloaded file from the
+      Install Linux packages from the
+      <a href="https://build.opensuse.org/project/show/home:aaxis0em:ausha">Open Build Service repositories</a>
+      on Ubuntu 26.04, Ubuntu 26.10, Debian Testing, Fedora 44, and Fedora 45.
+      On Ubuntu 24.04, Debian 13, Mint, RHEL, openSUSE, and Arch, download a
+      package from the
       <a href="https://github.com/aaxis-em/ausha/releases">releases page</a>.
-      There is not yet an AUR package. Filenames below are for
-      <strong>0.1.6</strong>; if a newer release is on the page, use those
-      names instead. The <code>.deb</code> and <code>.rpm</code> pull in
-      <code>ffmpeg</code> and <code>pactl</code>. The tarball and AppImage
-      need those already on the machine.
+      An AUR package is not available yet. The examples below use version
+      <strong>0.1.6</strong>; replace the version number if a newer release
+      exists. The <code>.deb</code> and <code>.rpm</code> packages include
+      <code>ffmpeg</code> and <code>pactl</code> as dependencies. The tarball
+      and AppImage require <code>ffmpeg</code> and <code>pactl</code> on your
+      system.
     </p>
 
     <div class="steps">
       <div class="step">
         <span class="n">01</span>
-        <h3>On Debian, Ubuntu or Mint</h3>
+        <h3>On Debian, Ubuntu, or Mint</h3>
         <div class="detail">
-          <p>Ubuntu 26.04, from the repository:</p>
+          <p>Install from the repository on Ubuntu 26.04:</p>
           <div class="term">
             <header><span>computer</span><span>apt</span></header>
 <pre><span class="cue">$ </span>curl -fsSL https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/xUbuntu_26.04/Release.key \
@@ -791,7 +1052,7 @@ footer nav a:hover { color: var(--paper); }
 <span class="cue">$ </span>sudo apt update
 <span class="cue">$ </span>sudo apt install ausha</pre>
           </div>
-          <p>On Ubuntu 26.10 use <code>xUbuntu_26.10</code>. On Debian Testing use <code>Debian_Testing</code>. Ubuntu 24.04, Debian 13 and Mint install the downloaded <code>.deb</code>:</p>
+          <p>Use <code>xUbuntu_26.10</code> on Ubuntu 26.10, or <code>Debian_Testing</code> on Debian Testing. On Ubuntu 24.04, Debian 13, and Mint, install the downloaded <code>.deb</code> file:</p>
           <div class="term">
             <header><span>computer</span><span>.deb</span></header>
 <pre><span class="cue">$ </span>sudo apt install ./ausha_0.1.6_amd64.deb</pre>
@@ -801,15 +1062,15 @@ footer nav a:hover { color: var(--paper); }
 
       <div class="step">
         <span class="n">02</span>
-        <h3>On Fedora, RHEL or openSUSE</h3>
+        <h3>On Fedora, RHEL, or openSUSE</h3>
         <div class="detail">
-          <p>Fedora 44, from the repository:</p>
+          <p>Install from the repository on Fedora 44:</p>
           <div class="term">
             <header><span>computer</span><span>dnf</span></header>
 <pre><span class="cue">$ </span>sudo dnf config-manager addrepo --from-repofile=https://download.opensuse.org/repositories/home:/aaxis0em:/ausha/Fedora_44/home:aaxis0em:ausha.repo
 <span class="cue">$ </span>sudo dnf install ausha</pre>
           </div>
-          <p>On Fedora 45 use <code>Fedora_45</code>. RHEL and openSUSE install the downloaded <code>.rpm</code>:</p>
+          <p>Use <code>Fedora_45</code> on Fedora 45. On RHEL and openSUSE, install the downloaded <code>.rpm</code> file:</p>
           <div class="term">
             <header><span>computer</span><span>.rpm</span></header>
 <pre><span class="cue">$ </span>sudo dnf install ./ausha-0.1.6-1.x86_64.rpm</pre>
@@ -819,16 +1080,16 @@ footer nav a:hover { color: var(--paper); }
 
       <div class="step">
         <span class="n">03</span>
-        <h3>On Arch, or any other distribution</h3>
+        <h3>On Arch or other distributions</h3>
         <div class="detail">
-          <p>Use the static tarball. The AUR package is not published yet.</p>
+          <p>Install the static tarball:</p>
           <div class="term">
             <header><span>computer</span><span>tarball</span></header>
 <pre><span class="cue">$ </span>tar xf ausha-0.1.6-x86_64-linux-musl.tar.gz
 <span class="cue">$ </span>cd ausha-0.1.6-x86_64-linux-musl
 <span class="cue">$ </span>sudo ./install.sh</pre>
           </div>
-          <p>Or run the AppImage without installing:</p>
+          <p>Or run the AppImage directly:</p>
           <div class="term">
             <header><span>computer</span><span>AppImage</span></header>
 <pre><span class="cue">$ </span>chmod +x ausha-0.1.6-x86_64.AppImage
@@ -839,12 +1100,12 @@ footer nav a:hover { color: var(--paper); }
 
       <div class="step">
         <span class="n">04</span>
-        <h3>On the phone</h3>
+        <h3>On your Android phone</h3>
         <div class="detail">
           <p>
-            Install the Ausha receiver app from
+            Install the Ausha app from
             <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
-            No Android Studio or USB debugging required.
+            You do not need Android Studio or USB debugging.
           </p>
         </div>
       </div>
@@ -855,66 +1116,67 @@ footer nav a:hover { color: var(--paper); }
 <section id="use">
   <div class="wrap">
     <p class="eyebrow">How to use it</p>
-    <h2>Three steps.</h2>
+    <h2>Three steps to connect.</h2>
 
     <div class="steps">
       <div class="step">
         <span class="n">01</span>
-        <h3>Start it on the computer</h3>
+        <h3>Start Ausha on your computer</h3>
         <div class="detail">
-          <p>To listen only:</p>
+          <p>Run the sender to listen:</p>
           <div class="term">
             <header><span>computer</span><span>listen</span></header>
 <pre><span class="cue">$ </span>ausha</pre>
           </div>
-          <p>For calls as well:</p>
+          <p>Add <code>--uplink</code> for two-way calls:</p>
           <div class="term">
             <header><span>computer</span><span>calls too</span></header>
 <pre><span class="cue">$ </span>ausha --uplink</pre>
           </div>
-          <p>To send sound to the phone only, not through this computer's speakers:</p>
+          <p>Add <code>--virtual-sink</code> to mute computer speakers and send sound only to your phone:</p>
           <div class="term">
             <header><span>computer</span><span>phone only</span></header>
 <pre><span class="cue">$ </span>ausha --virtual-sink</pre>
           </div>
           <p>
-            That adds an output named <strong>Ausha (phone speaker)</strong> and
-            makes it the default until the sender stops. To send only some apps,
-            point those apps at that output and leave the rest on the computer
-            speakers.
+            This flag creates an output named
+            <strong>Ausha (phone speaker)</strong> and sets it as default
+            while Ausha runs. To stream only specific apps, set their output to
+            <strong>Ausha (phone speaker)</strong> and keep other apps on your
+            computer speakers.
           </p>
           <p>
-            It prints a pairing code and a QR code. Leave it running. You need
-            Linux and ffmpeg built with <code>libopus</code>.
+            Ausha prints a pairing code and a QR code. Keep the terminal open.
+            Your Linux system needs <code>ffmpeg</code> with
+            <code>libopus</code> support.
           </p>
         </div>
       </div>
 
       <div class="step">
         <span class="n">02</span>
-        <h3>Connect</h3>
+        <h3>Scan and talk</h3>
         <div class="detail">
           <p>
-            Tap <strong>Scan QR</strong> in the app and point it at the code on
-            your screen. Sound starts straight away.
+            Tap <strong>Scan QR</strong> in the Android app and scan the code
+            on your screen. Sound starts immediately.
           </p>
           <p>
             For calls, start the sender with <code>--uplink</code>, swipe to
-            <strong>Phone</strong> in the app, then pick
-            <strong>Ausha (phone microphone)</strong> as the microphone in Zoom, Discord, Meet —
-            whatever you are calling from. Mute from the phone with
-            <strong>Mute</strong>, or run <code>ausha mute</code> on the computer.
+            <strong>Phone</strong> in the app, and select
+            <strong>Ausha (phone microphone)</strong> in Zoom, Discord, or
+            Meet. Tap <strong>Mute</strong> on your phone or run
+            <code>ausha mute</code> on your computer to mute the microphone.
           </p>
           <div class="note">
-            <strong>Use headphones on the phone for calls.</strong> Speakerphone
-            echo cancellation has not been confirmed on real hardware yet, so
-            without them the person you are talking to may hear themselves.
+            <strong>Use headphones on your phone during calls.</strong>
+            Speakerphone echo cancellation is not verified on real hardware yet.
+            Without headphones, other callers may hear an echo.
           </div>
           <div class="note">
-            <strong>Bluetooth headphones on the phone add delay.</strong>
-            Ausha reaches the phone over Wi-Fi. If the phone then plays through
-            Bluetooth headphones, those headphones add another 100–200 ms that
-            Ausha cannot remove. Wired or USB-C headphones keep the delay down.
+            <strong>Wired headphones give lower delay than Bluetooth.</strong>
+            Bluetooth headphones add 100–200 ms of delay after audio reaches
+            your phone. Use wired or USB-C headphones for calls.
           </div>
         </div>
       </div>
@@ -924,15 +1186,15 @@ footer nav a:hover { color: var(--paper); }
         <h3>Or listen on another computer</h3>
         <div class="detail">
           <p>
-            No app needed. Use the address and code the sender printed.
+            Use the IP address and pairing code printed by the sender:
           </p>
           <div class="term">
             <header><span>other computer</span><span>listen</span></header>
 <pre><span class="cue">$ </span>ausha-recv --host <span class="dim">&lt;ip&gt;</span> --token <span class="dim">&lt;code&gt;</span></pre>
           </div>
           <p>
-            Add <code>--latency low</code> for less delay, or
-            <code>--latency stable</code> if the WiFi is poor.
+            Add <code>--latency low</code> for lower delay, or
+            <code>--latency stable</code> on weak Wi-Fi.
           </p>
         </div>
       </div>
@@ -943,44 +1205,39 @@ footer nav a:hover { color: var(--paper); }
 <section id="remote">
   <div class="wrap">
     <p class="eyebrow">Remote desktop</p>
-    <h2>Citrix, RDP, and similar.</h2>
+    <h2>Use Ausha with Citrix or RDP.</h2>
 
     <p class="section-intro">
-      If the call lives on a remote desktop, run Ausha on the Linux machine
-      in front of you — the one running Citrix Workspace, or another
-      remote-desktop client. The phone talks to that local machine.
-      Installing Ausha inside the remote session is often blocked, and the
-      phone cannot sit on that remote desktop anyway.
+      Run Ausha on the local Linux computer that runs Citrix Workspace or your
+      remote-desktop client. Your phone connects to that local computer, not
+      to the remote server.
     </p>
 
     <div class="steps">
       <div class="step">
         <span class="n">01</span>
-        <h3>Start Ausha on the local machine</h3>
+        <h3>Start Ausha on your local computer</h3>
         <div class="detail">
-          <p>Call mode needs the uplink:</p>
+          <p>Start the sender with call mode enabled:</p>
           <div class="term">
             <header><span>local computer</span><span>calls too</span></header>
 <pre><span class="cue">$ </span>ausha --uplink</pre>
           </div>
-          <p>
-            Pair the phone and swipe to <strong>Phone</strong>, as above.
-          </p>
+          <p>Pair your phone and swipe to <strong>Phone</strong>.</p>
         </div>
       </div>
 
       <div class="step">
         <span class="n">02</span>
-        <h3>Allow sound and the microphone in the client</h3>
+        <h3>Enable audio and microphone in the client</h3>
         <div class="detail">
           <p>
-            The remote-desktop client must play the session on this computer
-            and send this computer's microphone back into the session.
-            Company policy can turn either of those off. On Citrix Workspace
-            for Linux, open Preferences, then <strong>Mic &amp; Webcam</strong>,
-            and choose <strong>Use my microphone and webcam</strong>. If the
-            microphone still does not reach the session, set
-            <code>AllowAudioInput=True</code> in
+            Configure the remote-desktop client to play session audio locally
+            and forward your local microphone. On Citrix Workspace for Linux,
+            open <strong>Preferences</strong>, select
+            <strong>Mic &amp; Webcam</strong>, and choose
+            <strong>Use my microphone and webcam</strong>. If the microphone
+            still fails, set <code>AllowAudioInput=True</code> in
             <code>~/.ICAClient/wfclient.ini</code> and reconnect.
           </p>
         </div>
@@ -988,29 +1245,25 @@ footer nav a:hover { color: var(--paper); }
 
       <div class="step">
         <span class="n">03</span>
-        <h3>Pick the Ausha microphone in the session</h3>
+        <h3>Select the Ausha devices in the session</h3>
         <div class="detail">
           <p>
-            Inside the session, pick <strong>Ausha (phone microphone)</strong>
-            if that name appears. Leave playback on this computer's speakers,
-            or pick <strong>Ausha (phone speaker)</strong> if you started with
-            <code>--virtual-sink</code>. Current Citrix Workspace for Linux
-            shows local devices by name. If the session only shows a generic
-            redirected device such as <strong>Citrix HDX Audio</strong>, set
-            this computer's default input to
-            <strong>Ausha (phone microphone)</strong> and its default output
-            to the speakers Ausha is capturing, then reconnect.
+            Inside the remote session, select
+            <strong>Ausha (phone microphone)</strong> if shown. Keep playback
+            on your local speakers, or select
+            <strong>Ausha (phone speaker)</strong> when using
+            <code>--virtual-sink</code>.
           </p>
           <p>
-            The client then plays the remote call on this computer, Ausha
-            sends that sound to the phone, and the phone's microphone goes
-            back into the session.
+            If the session shows only a generic device such as
+            <strong>Citrix HDX Audio</strong>, set your local Linux default
+            input to <strong>Ausha (phone microphone)</strong>, set your local
+            output to the device Ausha captures, and reconnect.
           </p>
           <div class="note">
-            <strong>Use headphones on the phone for calls.</strong>
-            Speakerphone echo cancellation has not been confirmed on real
-            hardware yet, so without them the person you are talking to may
-            hear themselves.
+            <strong>Use headphones on your phone during calls.</strong>
+            Speakerphone echo cancellation is not verified on real hardware yet.
+            Without headphones, other callers may hear an echo.
           </div>
         </div>
       </div>
@@ -1020,38 +1273,38 @@ footer nav a:hover { color: var(--paper); }
 
 <section id="trouble">
   <div class="wrap">
-    <p class="eyebrow">If it does not connect</p>
-    <h2>Usually one of five things.</h2>
+    <p class="eyebrow">Troubleshooting</p>
+    <h2>Fix common connection errors.</h2>
 
     <div class="faults">
       <div class="fault">
-        <h3>It just times out</h3>
-        <p>The firewall. The computer needs to accept TCP 6996 and UDP 6997.</p>
+        <h3>Connection times out</h3>
+        <p>Open TCP port 6996 and UDP port 6997 in your computer firewall:</p>
         <pre>sudo ufw allow 6996/tcp &amp;&amp; sudo ufw allow 6997/udp</pre>
       </div>
       <div class="fault">
-        <h3>It times out, but ping works</h3>
+        <h3>Connection times out, but ping works</h3>
         <p>
-          Your WiFi blocks devices from talking to each other. Nearly all guest
-          networks do this. Use a different network.
+          Your Wi-Fi router blocks device-to-device traffic (AP isolation). Most
+          guest networks enable this. Switch to a private Wi-Fi network.
         </p>
       </div>
       <div class="fault">
-        <h3>It says the pairing code is invalid</h3>
+        <h3>Invalid pairing code error</h3>
         <p>
-          The code changes every time the sender starts. Use the one on screen
-          right now, or pin it with <code>--token</code>.
+          Ausha generates a new code on each start. Enter the code currently
+          shown on screen, or set a fixed code with <code>--token</code>.
         </p>
       </div>
       <div class="fault">
-        <h3>No senders appear in the app's list</h3>
-        <p>Your router blocks mDNS. Scan the QR code instead.</p>
+        <h3>No senders appear in the app list</h3>
+        <p>Your router blocks mDNS discovery. Tap <strong>Scan QR</strong> instead.</p>
       </div>
       <div class="fault">
-        <h3>Call mode says there is no microphone</h3>
+        <h3>Call mode reports no microphone</h3>
         <p>
-          The computer was started without <code>--uplink</code>. Stop it and
-          start it again with the flag.
+          You started Ausha without <code>--uplink</code>. Stop the sender and
+          start it again with <code>ausha --uplink</code>.
         </p>
       </div>
     </div>
@@ -1060,20 +1313,16 @@ footer nav a:hover { color: var(--paper); }
 
 <section id="faq">
   <div class="wrap">
-
     <p class="eyebrow">Common questions</p>
-
     <h2>Frequently asked questions</h2>
 
     <div class="faults">
-
       <details class="fault-accordion">
         <summary>How can I play computer audio on my phone?</summary>
         <div class="fault-body">
           <p>
-            Use Ausha to stream audio from a Linux computer to an Android phone
-            over your local Wi-Fi network. Start the sender on your computer,
-            scan its QR code with the Android app, and start listening.
+            Start Ausha on your Linux computer, open the Ausha Android app,
+            and scan the QR code. Audio streams over your local Wi-Fi network.
           </p>
         </div>
       </details>
@@ -1082,9 +1331,8 @@ footer nav a:hover { color: var(--paper); }
         <summary>Can I use my phone as a wireless speaker for my PC?</summary>
         <div class="fault-body">
           <p>
-            Yes. Ausha lets you use your Android phone as an audio output device
-            for your Linux computer through your local network — no Bluetooth
-            or USB required.
+            Yes. Ausha turns your Android phone into a wireless speaker for your
+            Linux computer over Wi-Fi without Bluetooth or USB.
           </p>
         </div>
       </details>
@@ -1093,8 +1341,8 @@ footer nav a:hover { color: var(--paper); }
         <summary>Does Ausha require an internet connection?</summary>
         <div class="fault-body">
           <p>
-            No. Ausha streams audio entirely over your local network. No audio
-            is sent to any external server or cloud relay.
+            No. Ausha streams audio only on your local Wi-Fi network. No audio
+            is sent to external servers or cloud relays.
           </p>
         </div>
       </details>
@@ -1103,8 +1351,8 @@ footer nav a:hover { color: var(--paper); }
         <summary>Does Ausha work with Linux?</summary>
         <div class="fault-body">
           <p>
-            Yes. The Ausha sender runs on Linux. It captures the system's audio
-            output using ffmpeg and streams it to connected listeners.
+            Yes. The Ausha sender runs on Linux, captures system audio with
+            <code>ffmpeg</code>, and streams it to connected listeners.
           </p>
         </div>
       </details>
@@ -1113,10 +1361,9 @@ footer nav a:hover { color: var(--paper); }
         <summary>Can I use my phone as both a speaker and a microphone at the same time?</summary>
         <div class="fault-body">
           <p>
-            Yes — that is Ausha's two-way call mode. Your computer's audio
-            streams to your phone while your phone's microphone streams back to
-            your computer simultaneously over Wi-Fi, turning your phone into a
-            wireless headset for Zoom, Discord, or Meet.
+            Yes. In two-way call mode, computer audio streams to your phone
+            while your phone microphone streams back to your computer for Zoom,
+            Discord, or Meet.
           </p>
         </div>
       </details>
@@ -1125,11 +1372,10 @@ footer nav a:hover { color: var(--paper); }
         <summary>Can I use my phone as a microphone for my PC without manual PulseAudio setup?</summary>
         <div class="fault-body">
           <p>
-            Yes. Unlike tools that require manually creating null sinks and
-            remapping sources in PulseAudio or PipeWire, starting Ausha with
-            <code>--uplink</code> automatically creates an input device named
-            <strong>Ausha (phone microphone)</strong>. Swipe to Phone in the
-            Android app and select it in any call app.
+            Yes. Start Ausha with <code>--uplink</code> to create
+            <strong>Ausha (phone microphone)</strong> automatically. Swipe to
+            <strong>Phone</strong> in the app and select that microphone in
+            your call app.
           </p>
         </div>
       </details>
@@ -1138,12 +1384,11 @@ footer nav a:hover { color: var(--paper); }
         <summary>How is Ausha different from AudioRelay, Audio Share, or WO Mic?</summary>
         <div class="fault-body">
           <p>
-            Most PC-to-phone audio tools (like Audio Share) only stream one way,
-            while mic apps (like WO Mic) only send your phone's microphone.
-            AudioRelay is closed-source and requires manual virtual-sink
-            configuration on Linux to act as a microphone. Ausha is open source,
-            available on F-Droid, and handles both speaker and microphone in
-            one two-way session.
+            Audio Share streams in one direction only, and WO Mic sends only the
+            microphone. AudioRelay is closed-source and requires manual
+            virtual-sink setup on Linux. Ausha is open source, available on
+            F-Droid, and handles two-way speaker and microphone audio
+            automatically.
           </p>
         </div>
       </details>
@@ -1152,13 +1397,12 @@ footer nav a:hover { color: var(--paper); }
         <summary>Do I need Bluetooth or USB?</summary>
         <div class="fault-body">
           <p>
-            No. Ausha works entirely over Wi-Fi. Both devices just need to be
-            on the same local network.
+            No. Ausha works over local Wi-Fi. Both devices must be on the same
+            local network.
           </p>
           <p>
-            Bluetooth headphones on the phone still add delay. Ausha cannot
-            remove the 100–200 ms those headphones add after the sound
-            reaches the phone. Wired or USB-C headphones keep the delay down.
+            Bluetooth headphones connected to your phone add 100–200 ms of
+            delay. Use wired or USB-C headphones for lower latency.
           </p>
         </div>
       </details>
@@ -1167,13 +1411,10 @@ footer nav a:hover { color: var(--paper); }
         <summary>Can I use Ausha with Citrix or another remote desktop?</summary>
         <div class="fault-body">
           <p>
-            Yes. Run Ausha on the local Linux machine that is running the
-            remote-desktop client, start it with <code>--uplink</code>, pair
-            the phone, and swipe to <strong>Phone</strong>. Allow the client to play sound
-            on this computer and to use this computer's microphone, then pick
-            <strong>Ausha (phone microphone)</strong> in the session if that
-            name appears. Use headphones on the phone. See
-            <a href="#remote">Remote desktop / Citrix</a>.
+            Yes. Run <code>ausha --uplink</code> on the local Linux computer
+            that runs the remote-desktop client, pair your phone, and enable
+            local audio and microphone redirection in the client. See
+            <a href="#remote">Use Ausha with Citrix or RDP</a>.
           </p>
         </div>
       </details>
@@ -1182,17 +1423,14 @@ footer nav a:hover { color: var(--paper); }
         <summary>Is Ausha open source?</summary>
         <div class="fault-body">
           <p>
-            Yes. The full source code is available on
-            <a href="https://github.com/aaxis-em/ausha">GitHub</a>.
-            The Android app is also distributed through
-            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>,
-            the open-source Android app repository.
+            Yes. The source code is on
+            <a href="https://github.com/aaxis-em/ausha">GitHub</a> under
+            GPL-3.0-or-later, and the Android app is on
+            <a href="https://f-droid.org/en/packages/com.ausha.receiver/">F-Droid</a>.
           </p>
         </div>
       </details>
-
     </div>
-
   </div>
 </section>
 
@@ -1201,23 +1439,28 @@ footer nav a:hover { color: var(--paper); }
 <footer>
   <div class="wrap">
     <span class="tile" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g transform="translate(-10.9565 -8.3478) scale(0.521739)">
-          <path d="M43.24 44.66L29.63 60.35C29.07 61 29.53 62.01 30.39 62.01H57.61C58.47 62.01 58.93 61 58.37 60.35L44.76 44.66C44.6662 44.5518 44.5503 44.465 44.42 44.4055C44.2897 44.346 44.1482 44.3152 44.005 44.3152C43.8618 44.3152 43.7203 44.346 43.59 44.4055C43.4597 44.465 43.3438 44.5518 43.25 44.66H43.24Z" fill="currentColor"/>
-          <path d="M36 39C36 34.59 39.59 31 44 31C48.41 31 52 34.59 52 39C52 41.64 50.71 43.97 48.74 45.43L50.38 47.32C52.88 45.4 54.5 42.39 54.5 38.99C54.5 33.19 49.8 28.49 44 28.49C38.2 28.49 33.5 33.19 33.5 38.99C33.5 42.39 35.12 45.4 37.62 47.32L39.26 45.43C37.29 43.97 36 41.64 36 39Z" fill="currentColor"/>
-          <path d="M30 39C30 31.28 36.28 25 44 25C51.72 25 58 31.28 58 39C58 43.44 55.91 47.4 52.67 49.97L54.32 51.87C58.09 48.85 60.5 44.21 60.5 39.01C60.5 29.9 53.11 22.51 44 22.51C34.89 22.51 27.5 29.89 27.5 39C27.5 44.21 29.92 48.84 33.68 51.86L35.33 49.96C32.09 47.39 30 43.44 30 38.99V39Z" fill="currentColor"/>
-          <path d="M23.5 39C23.5 27.7 32.7 18.5 44 18.5C55.3 18.5 64.5 27.7 64.5 39C64.5 45.4 61.55 51.12 56.94 54.88L58.59 56.78C63.73 52.56 67 46.16 67 39C67 26.3 56.7 16 44 16C31.3 16 21 26.3 21 39C21 46.17 24.28 52.56 29.41 56.78L31.06 54.88C26.45 51.12 23.5 45.4 23.5 39Z" fill="currentColor"/>
-        </g>
-      </svg>
+      <svg width="24" height="24"><use href="#ausha-logo"/></svg>
     </span>
-    <p>Ausha — phone as headset for Linux. Two-way audio over your own Wi-Fi.</p>
-    <nav>
+    <p>Ausha — phone as headset for Linux. Two-way audio over local Wi-Fi.</p>
+    <nav aria-label="Footer navigation">
       <a href="https://github.com/aaxis-em/ausha">Source</a>
       <a href="https://github.com/aaxis-em/ausha/blob/main/arch.md">Architecture</a>
       <a href="https://github.com/aaxis-em/ausha/blob/main/plan.md">Roadmap</a>
     </nav>
   </div>
 </footer>
+
+<script>
+(function () {
+  var nav = document.getElementById('mobile-nav');
+  if (!nav) return;
+  nav.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') {
+      nav.removeAttribute('open');
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

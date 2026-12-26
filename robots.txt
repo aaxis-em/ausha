@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aaxis-em.github.io/ausha/sitemap.xml
