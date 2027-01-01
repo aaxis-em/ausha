@@ -33,6 +33,7 @@
     <string name="end_call">End</string>
     <string name="end_call_description">End call</string>
     <string name="mode_swipe_hint">Swipe to switch Streamer and Phone</string>
+    <string name="mode_speaker_only_hint">Speaker only — start sender with --uplink for call mode</string>
 
     <string name="latency">Latency</string>
     <string name="latency_low">Low</string>

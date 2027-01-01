@@ -2,7 +2,7 @@
 # already contains vendor/, so cargo must stay offline.
 
 Name:           ausha
-Version:        0.1.6
+Version:        0.1.7
 Release:        1%{?dist}
 Summary:        Stream desktop audio to receivers on the local network
 
@@ -90,5 +90,8 @@ cargo test --release --locked --offline -p ausha-core -p ausha-client -p player
 %{_datadir}/icons/hicolor/512x512/apps/ausha.png
 
 %changelog
+* Fri Jan 01 2027 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.7-1
+- Windows speaker-only zip, stateful Android config, and uplink availability.
+
 * Tue Dec 22 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.6-1
 - Mute, Connect/Streamer/Phone, and playback that stays up on a mode switch.

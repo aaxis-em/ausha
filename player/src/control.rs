@@ -131,6 +131,7 @@ fn run_session(
             media_port: server.media_port,
             stream: server.stream.clone(),
             uplink,
+            uplink_available: server.uplink.is_some(),
             encryption: server.encryption.clone(),
         },
     )?;

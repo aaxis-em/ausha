@@ -1,3 +1,11 @@
+ausha (0.1.7-1) UNRELEASED; urgency=medium
+
+  * Windows speaker-only release zip, persistent Android preferences, and
+    protocol-level uplink availability to disable Phone mode on speaker-only
+    senders.
+
+ -- Aaxis-em <aashishadhikari693@gmail.com>  Fri, 01 Jan 2027 23:35:00 +0545
+
 ausha (0.1.6-1) UNRELEASED; urgency=medium
 
   * Mute from the phone or the computer, a Connect, Streamer and Phone app,

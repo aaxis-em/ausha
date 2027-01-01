@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,15 +29,19 @@ fun StreamerScreen(
     failure: String?,
     latency: AudioEngine.Latency,
     onLatencyChange: (AudioEngine.Latency) -> Unit,
+    detailsOpen: Boolean,
+    onDetailsOpenChange: (Boolean) -> Unit,
     onStop: () -> Unit,
 ) {
-    var detailsOpen by rememberSaveable { mutableStateOf(false) }
     var stats by remember { mutableStateOf(Stats()) }
-    LaunchedEffect(detailsOpen) {
+    val playing = state == AudioEngine.State.Playing
+    LaunchedEffect(detailsOpen, playing) {
         if (!detailsOpen) return@LaunchedEffect
+        stats = Playback.engine.snapshotStats()
+        if (!playing) return@LaunchedEffect
         while (true) {
-            stats = Playback.engine.snapshotStats()
             delay(500)
+            stats = Playback.engine.snapshotStats()
         }
     }
 
@@ -75,7 +78,7 @@ fun StreamerScreen(
                 showDescription = stringResource(R.string.details_show_description),
                 hideDescription = stringResource(R.string.details_hide_description),
                 open = detailsOpen,
-                onOpenChange = { detailsOpen = it },
+                onOpenChange = onDetailsOpenChange,
             ) {
                 StatsDetails(stats)
             }

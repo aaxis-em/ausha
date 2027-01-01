@@ -10,10 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,11 +20,12 @@ fun PhoneScreen(
     failure: String?,
     microphoneGranted: Boolean,
     muted: Boolean,
+    helpOpen: Boolean,
+    onHelpOpenChange: (Boolean) -> Unit,
     onMuteChange: (Boolean) -> Unit,
     onEnd: () -> Unit,
     onRequestMicrophone: () -> Unit,
 ) {
-    var helpOpen by rememberSaveable { mutableStateOf(false) }
     ThumbScaffold(
         body = {
             Card(Modifier.fillMaxWidth()) {
@@ -52,7 +49,7 @@ fun PhoneScreen(
                 showDescription = stringResource(R.string.help_show_description),
                 hideDescription = stringResource(R.string.help_hide_description),
                 open = helpOpen,
-                onOpenChange = { helpOpen = it },
+                onOpenChange = onHelpOpenChange,
             ) {
                 Text(
                     stringResource(R.string.phone_headphones_warning),

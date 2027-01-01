@@ -98,7 +98,7 @@ actually changed; `fdroid/README.md` covers the rest of that side.
 Then tag and let CI build it:
 
 ```bash
-git tag -s v0.1.6 && git push --tags
+git tag -s v0.1.7 && git push --tags
 ```
 
 `.github/workflows/release.yml` refuses a tag that does not match the workspace

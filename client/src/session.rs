@@ -18,6 +18,7 @@ pub struct Session {
     writer: Arc<Mutex<TcpStream>>,
     pub params: StreamParams,
     pub uplink: Option<UplinkParams>,
+    pub uplink_available: bool,
     pub encryption: Option<Encryption>,
     pub media: UdpSocket,
     pub offset_us: Option<i64>,
@@ -46,19 +47,28 @@ pub fn connect(
     hello.push(b'\n');
     stream.write_all(&hello)?;
 
-    let (session, media_port, params, uplink, encryption) = match expect(&mut reader)? {
-        ServerMessage::Accept {
-            session,
-            media_port,
-            stream,
-            uplink,
-            encryption,
-        } => (session, media_port, stream, uplink, encryption),
-        ServerMessage::Error { reason } => {
-            return Err(io::Error::other(format!("rejected: {reason}")));
-        }
-        other => return Err(io::Error::other(format!("expected accept, got {other:?}"))),
-    };
+    let (session, media_port, params, uplink, uplink_available, encryption) =
+        match expect(&mut reader)? {
+            ServerMessage::Accept {
+                session,
+                media_port,
+                stream,
+                uplink,
+                uplink_available,
+                encryption,
+            } => (
+                session,
+                media_port,
+                stream,
+                uplink,
+                uplink_available,
+                encryption,
+            ),
+            ServerMessage::Error { reason } => {
+                return Err(io::Error::other(format!("rejected: {reason}")));
+            }
+            other => return Err(io::Error::other(format!("expected accept, got {other:?}"))),
+        };
 
     let media = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
     media.set_read_timeout(Some(Duration::from_millis(200)))?;
@@ -80,6 +90,7 @@ pub fn connect(
         writer: Arc::new(Mutex::new(stream)),
         params,
         uplink,
+        uplink_available,
         encryption,
         media,
         offset_us: None,

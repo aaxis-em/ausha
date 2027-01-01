@@ -51,6 +51,9 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/ausha-recv.1.gz
 
 %changelog
+* Fri Jan 01 2027 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.7-1
+- Windows speaker-only zip, stateful Android config, and uplink availability.
+
 * Tue Dec 22 2026 Aaxis-em <aashishadhikari693@gmail.com> - 0.1.6-1
 - Mute, Connect/Streamer/Phone, and playback that stays up on a mode switch.
 

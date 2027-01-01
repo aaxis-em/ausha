@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class AudioEngine(
     private val onState: (State) -> Unit,
     private val onHandoff: () -> Unit = {},
+    private val onUplinkAvailable: (Boolean) -> Unit = {},
 ) {
     enum class State { Idle, Connecting, Playing, Stopped, Failed }
 
@@ -211,6 +212,7 @@ class AudioEngine(
                 handle = localHandle
                 retiring = null
             }
+            onUplinkAvailable(Native.nativeUplinkAvailable(localHandle) == 1)
             onHandoff()
             play(mine, localHandle, callMode)
             localHandle = 0L
@@ -237,7 +239,10 @@ class AudioEngine(
                 if (session == mine) onState(State.Stopped)
                 return
             }
-            if (callMode) microphone = startMicrophone(localHandle, mine)
+            if (callMode) {
+                microphone = startMicrophone(localHandle, mine)
+                if (session == mine && microphone == null) onUplinkAvailable(false)
+            }
 
             track = buildTrack(callMode)
             // One 20 ms frame of stereo, matching the sender's packet cadence.
