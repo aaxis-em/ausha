@@ -138,6 +138,19 @@ pub extern "system" fn Java_com_ausha_receiver_Native_nativeUplinkFrame(
     }
 }
 
+/// 1 when the sender was started with `--uplink`, 0 otherwise.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_ausha_receiver_Native_nativeUplinkAvailable(
+    _env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jint {
+    match to_handle(handle) {
+        Some(handle) if handle.client.uplink_available() => 1,
+        _ => 0,
+    }
+}
+
 /// Changes the jitter-buffer preset. Call from the playback thread, which is
 /// the only owner of the pipeline.
 #[unsafe(no_mangle)]

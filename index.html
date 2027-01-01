@@ -46,8 +46,8 @@
       "name": "Ausha",
       "alternateName": "Ausha — phone as headset for Linux",
       "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Linux, Android",
-      "softwareVersion": "0.1.6",
+      "operatingSystem": "Linux, Windows, Android",
+      "softwareVersion": "0.1.7",
       "description": "Open-source two-way audio over local Wi-Fi. Stream Linux computer sound to an Android phone, and send the phone microphone back to the computer for calls.",
       "featureList": [
         "Stream Linux PC audio to Android over local Wi-Fi",
@@ -827,12 +827,12 @@ footer nav a:hover { color: var(--paper); }
       <span>auto virtual mic on Linux</span>
       <span>local Wi-Fi only</span>
       <span>open source &amp; F-Droid</span>
-      <span>Linux &amp; Android</span>
+      <span>Linux, Windows &amp; Android</span>
     </div>
 
     <div class="hero-actions">
       <a href="https://f-droid.org/en/packages/com.ausha.receiver/" class="primary-button">Download on F-Droid</a>
-      <a href="https://github.com/aaxis-em/ausha/releases" class="secondary-button">Linux downloads</a>
+      <a href="https://github.com/aaxis-em/ausha/releases" class="secondary-button">Desktop downloads</a>
     </div>
 
     <div class="pair">
@@ -1020,7 +1020,7 @@ footer nav a:hover { color: var(--paper); }
 <section id="install">
   <div class="wrap">
     <p class="eyebrow">Install</p>
-    <h2>Install on Linux and Android.</h2>
+    <h2>Install on Linux, Windows, and Android.</h2>
 
     <p class="section-intro">
       Install Linux packages from the
@@ -1030,7 +1030,7 @@ footer nav a:hover { color: var(--paper); }
       package from the
       <a href="https://github.com/aaxis-em/ausha/releases">releases page</a>.
       An AUR package is not available yet. The examples below use version
-      <strong>0.1.6</strong>; replace the version number if a newer release
+      <strong>0.1.7</strong>; replace the version number if a newer release
       exists. The <code>.deb</code> and <code>.rpm</code> packages include
       <code>ffmpeg</code> and <code>pactl</code> as dependencies. The tarball
       and AppImage require <code>ffmpeg</code> and <code>pactl</code> on your
@@ -1055,7 +1055,7 @@ footer nav a:hover { color: var(--paper); }
           <p>Use <code>xUbuntu_26.10</code> on Ubuntu 26.10, or <code>Debian_Testing</code> on Debian Testing. On Ubuntu 24.04, Debian 13, and Mint, install the downloaded <code>.deb</code> file:</p>
           <div class="term">
             <header><span>computer</span><span>.deb</span></header>
-<pre><span class="cue">$ </span>sudo apt install ./ausha_0.1.6_amd64.deb</pre>
+<pre><span class="cue">$ </span>sudo apt install ./ausha_0.1.7_amd64.deb</pre>
           </div>
         </div>
       </div>
@@ -1073,7 +1073,7 @@ footer nav a:hover { color: var(--paper); }
           <p>Use <code>Fedora_45</code> on Fedora 45. On RHEL and openSUSE, install the downloaded <code>.rpm</code> file:</p>
           <div class="term">
             <header><span>computer</span><span>.rpm</span></header>
-<pre><span class="cue">$ </span>sudo dnf install ./ausha-0.1.6-1.x86_64.rpm</pre>
+<pre><span class="cue">$ </span>sudo dnf install ./ausha-0.1.7-1.x86_64.rpm</pre>
           </div>
         </div>
       </div>
@@ -1085,21 +1085,51 @@ footer nav a:hover { color: var(--paper); }
           <p>Install the static tarball:</p>
           <div class="term">
             <header><span>computer</span><span>tarball</span></header>
-<pre><span class="cue">$ </span>tar xf ausha-0.1.6-x86_64-linux-musl.tar.gz
-<span class="cue">$ </span>cd ausha-0.1.6-x86_64-linux-musl
+<pre><span class="cue">$ </span>tar xf ausha-0.1.7-x86_64-linux-musl.tar.gz
+<span class="cue">$ </span>cd ausha-0.1.7-x86_64-linux-musl
 <span class="cue">$ </span>sudo ./install.sh</pre>
           </div>
           <p>Or run the AppImage directly:</p>
           <div class="term">
             <header><span>computer</span><span>AppImage</span></header>
-<pre><span class="cue">$ </span>chmod +x ausha-0.1.6-x86_64.AppImage
-<span class="cue">$ </span>./ausha-0.1.6-x86_64.AppImage</pre>
+<pre><span class="cue">$ </span>chmod +x ausha-0.1.7-x86_64.AppImage
+<span class="cue">$ </span>./ausha-0.1.7-x86_64.AppImage</pre>
           </div>
         </div>
       </div>
 
       <div class="step">
         <span class="n">04</span>
+        <h3>On Windows (speaker only)</h3>
+        <div class="detail">
+          <p>
+            Download <code>ausha-0.1.7-x86_64-pc-windows-gnu.zip</code> from the
+            <a href="https://github.com/aaxis-em/ausha/releases">releases page</a>
+            and extract it. Both <code>ausha.exe</code> and
+            <code>ausha-recv.exe</code> are statically linked with no extra DLLs.
+          </p>
+          <p>
+            Requires <code>ffmpeg</code> (with <code>libopus</code>) on
+            <code>PATH</code> and a DirectShow loopback device
+            (<code>virtual-audio-capturer</code>, or <strong>Stereo Mix</strong>
+            enabled in Sound settings &rarr; Recording). Run from PowerShell or
+            Command Prompt:
+          </p>
+          <div class="term">
+            <header><span>windows</span><span>speaker only</span></header>
+<pre><span class="cue">&gt; </span>.\ausha.exe
+<span class="cue">&gt; </span>.\ausha.exe --capture "Stereo Mix"</pre>
+          </div>
+          <p>
+            <code>--virtual-sink</code>, <code>--uplink</code>, speaker muting,
+            and <code>ausha mute</code>/<code>unmute</code> are Linux-only.
+            Verified under Wine; not yet tested on native Windows.
+          </p>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="n">05</span>
         <h3>On your Android phone</h3>
         <div class="detail">
           <p>

@@ -74,18 +74,22 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
     val link by links.collectAsState()
 
     val savedPairing = remember { LastPairing.load(context) }
+    val savedConfig = remember { AppPrefs.load(context) }
     var host by rememberSaveable { mutableStateOf(savedPairing.host) }
     var port by rememberSaveable { mutableStateOf(savedPairing.port) }
     var token by rememberSaveable { mutableStateOf(savedPairing.token) }
     var scanning by rememberSaveable { mutableStateOf(false) }
-    var latency by rememberSaveable { mutableStateOf(AudioEngine.Latency.Balanced) }
-    var callMode by rememberSaveable { mutableStateOf(false) }
+    var latency by rememberSaveable { mutableStateOf(savedConfig.latency) }
+    var callMode by rememberSaveable { mutableStateOf(savedConfig.callMode) }
+    var detailsOpen by rememberSaveable { mutableStateOf(savedConfig.detailsOpen) }
+    var helpOpen by rememberSaveable { mutableStateOf(savedConfig.helpOpen) }
     var sessionWanted by rememberSaveable { mutableStateOf(false) }
     var hadSuccessfulPairing by rememberSaveable {
         mutableStateOf(savedPairing.host.isNotBlank() && savedPairing.token.isNotBlank())
     }
     val state by Playback.state.collectAsState()
     val muted by Playback.muted.collectAsState()
+    val uplinkUnavailable by Playback.uplinkUnavailable.collectAsState()
     val screen = sessionScreen(state, callMode, sessionWanted)
     val discover = screen == SessionScreen.Connect && !scanning
     val senderFlow = remember(discovery, discover) {
@@ -101,6 +105,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
 
     fun connect(withCallMode: Boolean) {
         sessionWanted = true
+        Playback.resetUplinkUnavailable()
         LastPairing.save(context, host.trim(), port, token.trim())
         PlaybackService.start(
             context,
@@ -123,10 +128,17 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
         connect(withCallMode)
     }
 
+    fun setCallMode(enabled: Boolean) {
+        if (callMode == enabled) return
+        callMode = enabled
+        AppPrefs.saveCallMode(context, enabled)
+    }
+
     fun stopSession() {
         Playback.setMuted(false)
+        Playback.resetUplinkUnavailable()
         PlaybackService.stop(context)
-        callMode = false
+        setCallMode(false)
         sessionWanted = false
     }
 
@@ -142,7 +154,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
     }
 
     fun enterPhoneMode() {
-        callMode = true
+        setCallMode(true)
         when {
             !microphone.status.isGranted -> microphone.launchPermissionRequest()
             connected -> PlaybackService.reconfigure(context, latency, callMode = true)
@@ -151,7 +163,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
 
     fun leavePhoneMode() {
         Playback.setMuted(false)
-        callMode = false
+        setCallMode(false)
         if (connected) PlaybackService.reconfigure(context, latency, callMode = false)
     }
 
@@ -171,8 +183,18 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
             // A link from outside the app never turns the microphone on: it
             // can arrive while the app is in the background, where a microphone
             // foreground service cannot be started.
-            callMode = false
+            setCallMode(false)
             pair(it, withCallMode = false)
+        }
+    }
+
+    LaunchedEffect(uplinkUnavailable) {
+        if (uplinkUnavailable && callMode) {
+            Playback.setMuted(false)
+            setCallMode(false)
+            if (connected) {
+                PlaybackService.reconfigure(context, latency, callMode = false)
+            }
         }
     }
 
@@ -182,7 +204,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
             sessionWanted = true
         }
         if (state == AudioEngine.State.Failed) {
-            callMode = false
+            setCallMode(false)
             sessionWanted = false
         }
     }
@@ -260,6 +282,7 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
                 )
                 SessionScreen.Streamer, SessionScreen.Phone -> ModePager(
                     callMode = callMode,
+                    callModeAvailable = !uplinkUnavailable,
                     onShowStreamer = { leavePhoneMode() },
                     onShowPhone = { enterPhoneMode() },
                     streamer = {
@@ -270,9 +293,15 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
                             onLatencyChange = { option ->
                                 if (option == latency) return@StreamerScreen
                                 latency = option
+                                AppPrefs.saveLatency(context, option)
                                 if (connected) {
                                     PlaybackService.reconfigure(context, option, callMode = callMode)
                                 }
+                            },
+                            detailsOpen = detailsOpen,
+                            onDetailsOpenChange = { open ->
+                                detailsOpen = open
+                                AppPrefs.saveDetailsOpen(context, open)
                             },
                             onStop = { stopSession() },
                         )
@@ -283,6 +312,11 @@ fun AushaApp(links: MutableStateFlow<Pairing?>) {
                             failure = Playback.engine.failure,
                             microphoneGranted = microphone.status.isGranted,
                             muted = muted,
+                            helpOpen = helpOpen,
+                            onHelpOpenChange = { open ->
+                                helpOpen = open
+                                AppPrefs.saveHelpOpen(context, open)
+                            },
                             onMuteChange = { Playback.setMuted(it) },
                             onEnd = { stopSession() },
                             onRequestMicrophone = { microphone.launchPermissionRequest() },

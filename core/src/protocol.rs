@@ -48,6 +48,10 @@ pub enum ServerMessage {
         /// `--uplink`. Its absence leaves the client a listener.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         uplink: Option<UplinkParams>,
+        /// Whether this sender accepts uplink at all (`--uplink`), regardless
+        /// of whether this handshake asked for it.
+        #[serde(default)]
+        uplink_available: bool,
         /// Covers the session, not one direction: if the downlink is
         /// encrypted so is the uplink.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -211,5 +215,17 @@ mod tests {
             serde_json::from_str::<ClientMessage>(r#"{"t":"hold","on":true}"#).unwrap(),
             ClientMessage::Unknown
         );
+    }
+
+    #[test]
+    fn accept_without_uplink_available_defaults_to_false() {
+        let json = r#"{"t":"accept","session":"01","media_port":6997,"stream":{"codec":"opus","rate":48000,"channels":2,"ptime_ms":20,"payload_type":96,"ssrc":1,"fec":true}}"#;
+        let parsed: ServerMessage = serde_json::from_str(json).unwrap();
+        match parsed {
+            ServerMessage::Accept {
+                uplink_available, ..
+            } => assert!(!uplink_available),
+            other => panic!("expected accept, got {other:?}"),
+        }
     }
 }

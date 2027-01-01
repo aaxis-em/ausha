@@ -613,19 +613,26 @@ class PlaybackService : Service(), Transport.Controls {
 object Playback {
     private val current = MutableStateFlow(AudioEngine.State.Idle)
     private val mutedState = MutableStateFlow(false)
+    private val uplinkUnavailableState = MutableStateFlow(false)
 
     val state: StateFlow<AudioEngine.State> = current
     val muted: StateFlow<Boolean> = mutedState
+    val uplinkUnavailable: StateFlow<Boolean> = uplinkUnavailableState
 
     @Volatile var preparePlayback: () -> Unit = {}
 
     val engine = AudioEngine(
         onState = { current.value = it },
         onHandoff = { preparePlayback() },
+        onUplinkAvailable = { available -> uplinkUnavailableState.value = !available },
     )
 
     fun setMuted(on: Boolean) {
         engine.setMuted(on)
         mutedState.value = on
+    }
+
+    fun resetUplinkUnavailable() {
+        uplinkUnavailableState.value = false
     }
 }

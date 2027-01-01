@@ -38,6 +38,9 @@ object Native {
     /** Samples one uplink frame needs, or 0 if the sender granted no microphone. */
     external fun nativeUplinkFrame(handle: Long): Int
 
+    /** 1 if the sender was started with `--uplink`, 0 otherwise. */
+    external fun nativeUplinkAvailable(handle: Long): Int
+
     /** Encodes and sends one captured frame. Returns 0 on success. */
     external fun nativeUplinkSend(handle: Long, input: FloatArray): Int
 

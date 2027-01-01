@@ -42,6 +42,9 @@
   </provides>
 
   <releases>
+    <release version="0.1.7" date="2027-01-01">
+      <description><p>Windows speaker-only release zip, persistent Android preferences, and protocol-level uplink availability so Phone mode disables cleanly on speaker-only senders.</p></description>
+    </release>
     <release version="0.1.6" date="2026-12-22">
       <description><p>Mute from the phone or the computer, a Connect, Streamer and Phone app, and playback that stays up when latency or call mode changes.</p></description>
     </release>

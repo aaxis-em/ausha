@@ -70,6 +70,7 @@ pub struct Client {
     monitor: Monitor,
     params: StreamParams,
     uplink: Option<Uplink>,
+    uplink_available: bool,
     control: Arc<Mutex<TcpStream>>,
     threads: Vec<JoinHandle<()>>,
 }
@@ -107,6 +108,7 @@ impl Client {
             })
             .transpose()?;
 
+        let uplink_available = session.uplink_available;
         let control = session.writer();
         let monitor = Monitor {
             stats: Arc::new(Mutex::new(pipeline.stats())),
@@ -136,6 +138,7 @@ impl Client {
             monitor,
             params,
             uplink,
+            uplink_available,
             control,
             threads,
         })
@@ -153,6 +156,10 @@ impl Client {
     /// started with `--uplink`.
     pub fn uplink(&mut self) -> Option<&mut Uplink> {
         self.uplink.as_mut()
+    }
+
+    pub fn uplink_available(&self) -> bool {
+        self.uplink_available
     }
 
     pub fn params(&self) -> &StreamParams {

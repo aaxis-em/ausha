@@ -1,0 +1,3 @@
+• Remember latency, call mode, and expanded Details/Help sections across app restarts.
+• Automatically disable Phone (call) mode with a clear hint when connected to a speaker-only sender (including Windows) started without --uplink.
+• Avoid unnecessary preference writes and idle stats polling for smoother performance.

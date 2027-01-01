@@ -34,22 +34,24 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 @Composable
 fun ModePager(
     callMode: Boolean,
+    callModeAvailable: Boolean = true,
     onShowStreamer: () -> Unit,
     onShowPhone: () -> Unit,
     streamer: @Composable () -> Unit,
     phone: @Composable () -> Unit,
 ) {
+    val pageCount = if (callModeAvailable) 2 else 1
     val pagerState = rememberPagerState(
-        initialPage = if (callMode) 1 else 0,
-        pageCount = { 2 },
+        initialPage = if (callMode && callModeAvailable) 1 else 0,
+        pageCount = { pageCount },
     )
     val latestCallMode by rememberUpdatedState(callMode)
     val latestShowStreamer by rememberUpdatedState(onShowStreamer)
     val latestShowPhone by rememberUpdatedState(onShowPhone)
     var applyingMode by remember { mutableStateOf(false) }
 
-    LaunchedEffect(callMode) {
-        val page = if (callMode) 1 else 0
+    LaunchedEffect(callMode, callModeAvailable) {
+        val page = if (callMode && callModeAvailable) 1 else 0
         if (pagerState.currentPage != page || pagerState.settledPage != page) {
             applyingMode = true
             pagerState.animateScrollToPage(page)
@@ -57,7 +59,8 @@ fun ModePager(
         }
     }
 
-    LaunchedEffect(pagerState) {
+    LaunchedEffect(pagerState, callModeAvailable) {
+        if (!callModeAvailable) return@LaunchedEffect
         var seenFirstSettle = false
         snapshotFlow { pagerState.settledPage }
             .distinctUntilChanged()
@@ -73,9 +76,10 @@ fun ModePager(
     }
 
     Column(Modifier.fillMaxSize()) {
-        ModePagerHeader(page = pagerState.currentPage)
+        ModePagerHeader(page = pagerState.currentPage, callModeAvailable = callModeAvailable)
         HorizontalPager(
             state = pagerState,
+            userScrollEnabled = callModeAvailable,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             if (page == 0) streamer() else phone()
@@ -84,20 +88,25 @@ fun ModePager(
 }
 
 @Composable
-private fun ModePagerHeader(page: Int) {
+private fun ModePagerHeader(page: Int, callModeAvailable: Boolean) {
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            stringResource(R.string.mode_swipe_hint),
+            stringResource(
+                if (callModeAvailable) R.string.mode_swipe_hint
+                else R.string.mode_speaker_only_hint,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeDot(selected = page == 0)
-            ModeDot(selected = page == 1)
+        if (callModeAvailable) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeDot(selected = page == 0)
+                ModeDot(selected = page == 1)
+            }
         }
     }
 }

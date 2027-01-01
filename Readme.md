@@ -55,7 +55,7 @@ downloaded file from the
 [releases page](https://github.com/aaxis-em/ausha/releases). There is not yet
 an AUR package, so Arch does not get Ausha from `paru -S ausha`.
 
-The download commands below use **0.1.6**. If a newer release is on the page,
+The download commands below use **0.1.7**. If a newer release is on the page,
 use those filenames instead.
 
 ## On the computer
@@ -92,29 +92,29 @@ updates are `sudo apt update && sudo apt install ausha` or
 Debian, Ubuntu or Mint:
 
 ```bash
-sudo apt install ./ausha_0.1.6_amd64.deb
+sudo apt install ./ausha_0.1.7_amd64.deb
 ```
 
 Fedora, RHEL or openSUSE:
 
 ```bash
-sudo dnf install ./ausha-0.1.6-1.x86_64.rpm
+sudo dnf install ./ausha-0.1.7-1.x86_64.rpm
 ```
 
 Arch, or any other distribution — a static build that needs no libraries:
 
 ```bash
-tar xf ausha-0.1.6-x86_64-linux-musl.tar.gz
-cd ausha-0.1.6-x86_64-linux-musl
+tar xf ausha-0.1.7-x86_64-linux-musl.tar.gz
+cd ausha-0.1.7-x86_64-linux-musl
 sudo ./install.sh                   # or: prefix=$HOME/.local ./install.sh
 ```
 
 There is an AppImage too, if you would rather not install anything:
 
 ```bash
-chmod +x ausha-0.1.6-x86_64.AppImage
-./ausha-0.1.6-x86_64.AppImage              # the sender
-./ausha-0.1.6-x86_64.AppImage recv --help  # the receiver
+chmod +x ausha-0.1.7-x86_64.AppImage
+./ausha-0.1.7-x86_64.AppImage              # the sender
+./ausha-0.1.7-x86_64.AppImage recv --help  # the receiver
 ```
 
 You need **ffmpeg** built with libopus and **pactl** on the machine. The `.deb`
@@ -164,8 +164,12 @@ That adds an output named **Ausha (phone speaker)** and makes it the default unt
 
 It prints a pairing code and a QR code. Leave it running.
 
-> Needs Linux and ffmpeg built with `libopus`. The Windows sender is written
-> but has never been run.
+> Needs Linux and ffmpeg built with `libopus`. Windows builds are available as
+> a speaker-only `.zip` (`ausha.exe` and `ausha-recv.exe`) that requires
+> `ffmpeg` with `libopus` and a DirectShow loopback device
+> (`virtual-audio-capturer` or Stereo Mix); `--virtual-sink`, `--uplink`,
+> speaker muting, and `ausha mute`/`unmute` are Linux-only. Verified under
+> Wine; not yet tested on native Windows.
 
 ## 2. Put the app on your phone
 
