@@ -5,11 +5,18 @@
 //! the cost of a named pipe — no root, no kernel module, and nothing for the
 //! user to install.
 
+#[cfg(unix)]
 use std::fs::{File, OpenOptions};
-use std::io::{self, Write};
+use std::io;
+#[cfg(unix)]
+use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
+#[cfg(unix)]
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+#[cfg(unix)]
 use std::sync::Mutex;
 
 /// Module ids this process has loaded and not yet unloaded.
@@ -18,12 +25,15 @@ use std::sync::Mutex;
 /// is not enough: the sender is normally stopped with a signal, which unwinds
 /// nothing, and a phantom microphone would be left in everyone's input list.
 /// [`unload_all`] is the backstop for that path.
+#[cfg(unix)]
 static LOADED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// What call applications show in their input list.
+#[cfg(unix)]
 const DESCRIPTION: &str = "Ausha (phone microphone)";
 
 /// Unloads anything still loaded, for a shutdown that will not run destructors.
+#[cfg(unix)]
 pub fn unload_all() {
     let modules = std::mem::take(&mut *LOADED.lock().unwrap_or_else(|e| e.into_inner()));
     for module in modules {
@@ -31,6 +41,7 @@ pub fn unload_all() {
     }
 }
 
+#[cfg(unix)]
 pub struct PipeSource {
     module: String,
     path: PathBuf,
@@ -39,6 +50,7 @@ pub struct PipeSource {
     dropped: u64,
 }
 
+#[cfg(unix)]
 impl PipeSource {
     pub fn open(name: &str, rate: u32, channels: u8) -> io::Result<Self> {
         let path = runtime_dir().join(format!("{name}.mic"));
@@ -98,6 +110,7 @@ impl PipeSource {
     }
 }
 
+#[cfg(unix)]
 impl Drop for PipeSource {
     fn drop(&mut self) {
         LOADED
@@ -111,6 +124,7 @@ impl Drop for PipeSource {
 
 /// Unloads a pipe source left over by a run that was killed rather than
 /// stopped, matching on the pipe it owns so that only ours is touched.
+#[cfg(unix)]
 fn unload_stale(path: &Path) {
     let Ok(output) = Command::new("pactl").args(["list", "modules"]).output() else {
         return;
@@ -133,6 +147,7 @@ fn unload_stale(path: &Path) {
     }
 }
 
+#[cfg(unix)]
 fn load_module(name: &str, path: &Path, rate: u32, channels: u8) -> io::Result<String> {
     let output = Command::new("pactl")
         .arg("load-module")
@@ -163,6 +178,7 @@ fn load_module(name: &str, path: &Path, rate: u32, channels: u8) -> io::Result<S
 
 /// Unloads by the id `load-module` returned rather than by name, which would
 /// tear down a pipe source somebody else created.
+#[cfg(unix)]
 fn unload_module(module: &str) {
     let _ = Command::new("pactl")
         .args(["unload-module", module])
@@ -170,12 +186,14 @@ fn unload_module(module: &str) {
 }
 
 /// Matches the desktop microphone indicator to whether Ausha is passing audio.
+#[cfg(unix)]
 pub fn set_muted(name: &str, muted: bool) -> io::Result<()> {
     crate::pactl::run(&["set-source-mute", name, if muted { "1" } else { "0" }]).map(drop)
 }
 
 /// Opened read-write so that `open` does not block waiting for a reader, and
 /// non-blocking so that `write` does not block waiting for one either.
+#[cfg(unix)]
 fn open_fifo(path: &Path) -> io::Result<File> {
     OpenOptions::new()
         .read(true)
@@ -184,8 +202,44 @@ fn open_fifo(path: &Path) -> io::Result<File> {
         .open(path)
 }
 
+#[cfg(unix)]
 fn runtime_dir() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/tmp"))
+}
+
+#[cfg(not(unix))]
+pub fn unload_all() {}
+
+#[cfg(not(unix))]
+pub struct PipeSource;
+
+#[cfg(not(unix))]
+impl PipeSource {
+    pub fn open(_name: &str, _rate: u32, _channels: u8) -> io::Result<Self> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "uplink virtual microphone requires PulseAudio on Linux",
+        ))
+    }
+
+    pub fn write(&mut self, _samples: &[f32]) -> io::Result<()> {
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "uplink virtual microphone requires PulseAudio on Linux",
+        ))
+    }
+
+    pub fn dropped(&self) -> u64 {
+        0
+    }
+}
+
+#[cfg(not(unix))]
+pub fn set_muted(_name: &str, _muted: bool) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "uplink virtual microphone requires PulseAudio on Linux",
+    ))
 }
