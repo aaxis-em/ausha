@@ -32,7 +32,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake musl-tools rpm
+          sudo apt-get install -y cmake musl-tools rpm mingw-w64 zip
 
       # rust-toolchain.toml decides the version and the targets.
       - name: Install the pinned Rust toolchain
@@ -43,11 +43,11 @@ jobs:
       - run: cargo test --release
 
       - name: Build packages
-        run: ./scripts/package.sh
+        run: ./scripts/package.sh deb rpm tarball appimage windows
 
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-packages
+          name: release-packages
           path: dist/
 
       - name: Attach to the release

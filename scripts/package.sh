@@ -13,6 +13,7 @@ readonly root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly build="$root/build/package"
 readonly dist="$root/dist"
 readonly musl_target=x86_64-unknown-linux-musl
+readonly windows_target=x86_64-pc-windows-gnu
 readonly app_id=io.github.aaxis_em.ausha
 
 readonly maintainer='Aaxis-em <aashishadhikari693@gmail.com>'
@@ -38,9 +39,10 @@ die() { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# Both builds publish the directory they produced, for stage() to read.
+# Build outputs publish the directory they produced, for stage() to read.
 native_bin=''
 musl_bin=''
+windows_bin=''
 
 build_native() {
     say "Building native binaries"
@@ -61,6 +63,22 @@ build_musl() {
         cargo build --release --target "$musl_target" \
         --manifest-path "$root/Cargo.toml" -p player -p ausha-receiver
     musl_bin="$root/target/$musl_target/release"
+}
+
+build_windows() {
+    say "Building Windows binaries"
+    have x86_64-w64-mingw32-gcc || die "x86_64-w64-mingw32-gcc not found. Install it: apt install mingw-w64"
+    rustup target list --installed | grep -qx "$windows_target" \
+        || rustup target add "$windows_target"
+
+    CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
+    CXX_x86_64_pc_windows_gnu=x86_64-w64-mingw32-g++ \
+    AR_x86_64_pc_windows_gnu=x86_64-w64-mingw32-ar \
+    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
+    CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS="-C link-arg=-Wl,--start-group -C link-arg=-l:libssp.a -C link-arg=-ladvapi32 -C link-arg=-lmsvcrt -C link-arg=-Wl,--end-group" \
+        cargo build --release --target "$windows_target" \
+        --manifest-path "$root/Cargo.toml" -p player -p ausha-receiver
+    windows_bin="$root/target/$windows_target/release"
 }
 
 # The man pages carry the version in their .TH line, which is filled in here so
@@ -178,6 +196,24 @@ build_tarball() {
     tar_reproducibly "$dist/$name.tar.gz" "$(dirname "$dir")" "$name"
 }
 
+build_windows_zip() {
+    local bin="$1"
+    local name="ausha-$version-$windows_target"
+    local dir="$build/windows/$name"
+    say "Building Windows .zip"
+    have zip || die "zip not found. Install it: apt install zip"
+    rm -rf "$dir"
+
+    install -Dm755 "$bin/ausha.exe" "$dir/ausha.exe"
+    install -Dm755 "$bin/ausha-recv.exe" "$dir/ausha-recv.exe"
+    install -Dm644 "$root/LICENSE" "$dir/LICENSE"
+    install -Dm644 "$root/Readme.md" "$dir/Readme.md"
+
+    freeze_mtimes "$dir"
+    rm -f "$dist/$name.zip"
+    (cd "$(dirname "$dir")" && zip -q -X -r "$dist/$name.zip" "$name")
+}
+
 # Prints the path to appimagetool. `type -P` rather than `have`, so that this
 # function does not match itself.
 resolve_appimagetool() {
@@ -230,6 +266,7 @@ main() {
         case $format in
             deb|rpm)          [[ -n $native_bin ]] || build_native ;;
             tarball|appimage) [[ -n $musl_bin ]] || build_musl ;;
+            windows)          [[ -n $windows_bin ]] || build_windows ;;
             *) die "unknown format: $format" ;;
         esac
     done
@@ -240,6 +277,7 @@ main() {
             rpm)      build_rpm "$native_bin" ;;
             tarball)  build_tarball "$musl_bin" ;;
             appimage) build_appimage "$musl_bin" ;;
+            windows)  build_windows_zip "$windows_bin" ;;
         esac
     done
 

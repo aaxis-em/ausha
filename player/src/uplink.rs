@@ -134,6 +134,7 @@ impl Listener {
 
     /// Silences or restores the microphone from this machine, without waiting
     /// for the phone. The capture device stays in the desktop's input list.
+    #[cfg_attr(not(unix), allow(dead_code))]
     pub fn set_local_muted(&self, muted: bool) -> io::Result<()> {
         self.local_muted.store(muted, Ordering::Relaxed);
         apply_source_mute(&self.source_name, self.is_muted())?;

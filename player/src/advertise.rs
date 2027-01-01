@@ -65,6 +65,13 @@ impl Drop for Advertisement {
 }
 
 fn hostname() -> String {
+    #[cfg(windows)]
+    if let Ok(name) = std::env::var("COMPUTERNAME")
+        && !name.is_empty()
+    {
+        return name;
+    }
+
     std::fs::read_to_string("/etc/hostname")
         .map(|name| name.trim().to_string())
         .ok()
@@ -75,6 +82,19 @@ fn hostname() -> String {
 /// The best guess at the address a receiver should dial, used for the pairing
 /// link. Loopback and container bridges are skipped.
 pub fn best_local_address() -> Option<IpAddr> {
+    #[cfg(target_os = "linux")]
+    if let Some(ip) = linux_route_address() {
+        return Some(ip);
+    }
+
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("1.1.1.1:80").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (!ip.is_loopback() && !ip.is_unspecified()).then_some(ip)
+}
+
+#[cfg(target_os = "linux")]
+fn linux_route_address() -> Option<IpAddr> {
     let output = std::process::Command::new("ip")
         .args(["-4", "route", "get", "1.1.1.1"])
         .output()
